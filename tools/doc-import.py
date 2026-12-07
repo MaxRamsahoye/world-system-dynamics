@@ -74,7 +74,7 @@ DROP_NOTES = ['A techno-determinist variation']
 # a subsection the site adds after the Overview, in the same band: the
 # hypothesis's precedents (the first from a note of the doc's, dropped above)
 PRECEDENT = (
-    'The hypothesis has two precedents, each narrowing where the Great Filter lies. The first is a '
+    'The hypothesis has two precedents. The first is a '
     '<em>techno-determinist</em> variation of the <em>Technological Self-Destruction Hypothesis</em>: Garrett asks '
     '<a href="https://arxiv.org/abs/2405.00042" target="_blank" rel="noopener">whether artificial intelligence is the '
     'great filter that makes advanced technical civilisations rare in the universe</a> (2024), locating the filter in AI '
@@ -82,9 +82,7 @@ PRECEDENT = (
     '<a href="https://www.tandfonline.com/doi/full/10.1080/02604027.2020.1819116" target="_blank" rel="noopener">'
     '<em>Anarchy, Technology, and the Self-Destruction Hypothesis</em></a> (2020), which locates it in the political '
     'structure within which technology develops: the ‘anarchy-technology dilemma’ of an interstate system without an '
-    'overarching authority. This article extends both: the filter is neither AI alone nor anarchy alone, but the '
-    'capitalist world-system, in which the arms race between states is coupled to the market race between '
-    'corporations.')
+    'overarching authority.')
 ADDED_AFTER = {'overview': [('h', (3, 'precedent', 'Precedent')), ('p', PRECEDENT)]}
 # headings that carry on the band before them rather than closing it
 BAND_KEEP = {'precedent'}
