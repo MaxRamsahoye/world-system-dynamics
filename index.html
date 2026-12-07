@@ -1430,6 +1430,41 @@
       margin: 80px 0 80px calc((100% - min(1000px, 100vw - 48px)) / 2);
     }
 
+    /* a link to a diagram not set in the article, above its section's heading */
+    .article-body .see-diagram {
+      margin: 0 0 14px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .article-body .see-diagram a {
+      color: var(--muted);
+      font-weight: inherit;
+      text-decoration: none;
+    }
+
+    .article-body .see-diagram a::after {
+      content: ' \2192';
+    }
+
+    .article-body .see-diagram a:hover {
+      color: var(--canvas-ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* the diagram straight after the Chapter's band: the two bands meet */
+    .article-body .chapter-band + .article-figure.diagram-figure {
+      margin-top: 0;
+    }
+
+    .article-body .see-diagram + h2 {
+      margin-top: 0;
+    }
+
     /* the Doc's own words on a diagram, under it, in the diagram's type */
     .article-figure .diagram-text {
       margin-top: 8px;
@@ -2868,6 +2903,7 @@
             </section>
 
             <section id="hypothesis">
+              <p class="see-diagram" id="figure-hypothesis-chain"><a href="diagram/hypothesis-chain/">See diagram</a></p>
               <h2 data-toc="The Hypothesis"><a class="heading-link" href="#hypothesis">The Capitalist World-System Self-Destruction Hypothesis</a></h2>
 
               <p>Civilisations that develop AI within a capitalist world-system will, by default, trigger an existential catastrophe; unless they first transition to a post-capitalist world-government in which both the arms race and the market race are eliminated by design.</p>
@@ -2879,11 +2915,6 @@
                 <li><strong>Trajectory.</strong> Unilateral restraint is penalised at both levels, so capabilities accelerate by default, while safety and security lag, towards recursive self-improvement and loss of control.</li>
                 <li><strong>Exit.</strong> Only a world-system without states or markets, the institutional complexes that generate both races (World D), would create the necessary conditions of possibility for a coordinated slowdown of AI development and, in turn, the avoidance of existential catastrophe.</li>
               </ul>
-
-              <figure class="article-figure diagram-figure" id="figure-hypothesis-chain">
-                <div class="wsd" data-diagram="hypothesis-chain" data-compact></div>
-                <figcaption class="diagram-more"><a href="diagram/hypothesis-chain/">The Capitalist World-System Self-Destruction Hypothesis, on its own page</a></figcaption>
-              </figure>
 
               <h3 id="technological-vs-capitalist"><a class="heading-link" href="#technological-vs-capitalist">Technological vs Capitalist: Solution to the Fermi Paradox</a></h3>
 

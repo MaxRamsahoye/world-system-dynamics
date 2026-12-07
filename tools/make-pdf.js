@@ -125,7 +125,7 @@ const CSS = `
     });
     // the diagrams without their links to their pages (they are drawn again
     // in the PDF's page, by their own script)
-    body.querySelectorAll('.diagram-more, [data-wordcount]').forEach((n) => n.remove());
+    body.querySelectorAll('.diagram-more, .see-diagram, [data-wordcount]').forEach((n) => n.remove());
     // (the diagrams as drawn, in print's own colours, not their themes)
     body.querySelectorAll('[data-theme]').forEach((n) => n.removeAttribute('data-theme'));
     // headings lose their self-links, keeping their text

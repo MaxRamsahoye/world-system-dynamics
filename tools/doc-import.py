@@ -52,6 +52,10 @@ IMAGES = {'image2.png': 'typology-existential-risk', 'image4.png': 'four-worlds'
 # the paragraph that begins with the words given)
 FIGURES = {name: None for name in IMAGES.values()}
 
+# diagrams not set in the article, only linked to, from above the heading of
+# the section the Doc places them in
+LINK_ONLY = {'hypothesis-chain'}
+
 # the paragraphs straight after a diagram that belong to it (on the diagram
 # rather than in the argument): set within its figure, in its type
 FIGURE_TEXT = {'four-worlds': 2}
@@ -276,6 +280,9 @@ def main(path):
             out.append(I + '</button>')
             out.append('')
         toc = ' data-toc="%s"' % html.escape(s['toc']) if s.get('toc') else ''
+        for name in [v for k, v in s['items'] if k == 'fig' and v in LINK_ONLY]:
+            # (the figure's id, so the diagram's page can link back here)
+            out.append(I + '<p class="see-diagram" id="figure-%s"><a href="diagram/%s/">See diagram</a></p>' % (name, name))
         out.append(I + '<h2%s><a class="heading-link" href="#%s">%s</a></h2>' % (toc, s['id'], html.escape(s['title'], quote=False)))
         items, j = s['items'], 0
         band = [False]
@@ -299,6 +306,10 @@ def main(path):
                     out.append(I + '<div class="in-band chapter-band">')
                     band[0] = True
                 out.append(I + '<h%d id="%s"><a class="heading-link" href="#%s">%s</a></h%d>' % (level, sid, sid, html.escape(ht, quote=False), level))
+            elif k == 'fig' and v in LINK_ONLY:
+                out.pop()  # (its blank line)
+                j += 1
+                continue
             elif k == 'fig':
                 # the diagram itself, drawn by assets/diagrams.js, without
                 # its closing paragraphs; its own page has those
