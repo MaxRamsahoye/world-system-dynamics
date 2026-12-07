@@ -61,7 +61,7 @@ LINK_ONLY = {'hypothesis-chain'}
 FIGURE_TEXT = {'four-worlds': 2}
 
 # the subsections of the Introduction set on a band of colour
-BANDED = {'article'}
+BANDED = {'research-article'}
 
 # the subtitle, the site's own (the Doc's subtitle joins the title)
 SUBTITLE = ('A critical sociological solution to the Fermi Paradox drawing on world-systems theory, '
@@ -219,10 +219,10 @@ def main(path):
 
     for b in blocks:
         t, h = b['t'], tidy(b['h'])
-        # the doc speaks of a chapter: on the site it is an article
+        # the doc speaks of a chapter: on the site it is a research article
         if h == 'Chapter':
-            h = 'Article'
-        h = h.replace('In this chapter,', 'In this article,')
+            h = 'Research Article'
+        h = h.replace('In this chapter,', 'In this research article,')
         txt = text_of(h.replace('\x00', ' '))
         if t == 'p' and 'title' in b['cls']:
             title = txt
