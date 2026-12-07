@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""Rebuild the article (index.html) from the Google Doc, saved as a web page.
+
+Usage: python3 tools/doc-import.py doc.html
+       (File > Download > Web page (.html, zipped): the .html inside)
+
+Only the article is replaced: the title, subtitle and author in the
+article header, and every section of the article body. Everything else in
+index.html (styles, scripts, menus, footer) is left as it is.
+
+How the doc becomes the site:
+- the title is split at its colon: before it the title, after it the subtitle
+- the sections before the first Heading 1 become the Introduction, the
+  article's opening band, each of them a subsection of it
+- a Heading 1 starts a section, a Heading 2 a subsection, a Heading 3 a
+  sub-subsection; "Objections", set large in the doc as a paragraph, starts
+  a section of its own; headings drop the doc's bold and italics
+- the doc's footnotes become sidenotes, beside the text on a wide screen and
+  gathered as endnotes on a narrow one
+- links lose Google's redirect and open in a new tab
+- the indented paragraphs become quotations; the paragraphs and list items
+  that open with a bold label become a labelled list
+- the doc's red, amber and green worlds keep their colours (the diagrams')
+- the doc's images are the diagrams of tools/diagrams; each is placed with
+  the text it belongs to (see FIGURES), and the diagrams the doc does not
+  show are placed there too, each linking to the Diagrams page
+"""
+import html
+import re
+import sys
+from html.parser import HTMLParser
+
+ARTICLE = 'index.html'
+
+ARROW = ('<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round">\n'
+         '                <polygon points="14,19.469 21.031,8.531 14,11.813 6.969,8.531"/>\n'
+         '              </svg>')
+
+# the doc's character styles: italic, bold, and the worlds' colours
+ITALIC = {'c10', 'c5', 'c8'}
+BOLD = {'c19'}
+COLOUR = {'c60': 'world-a', 'c51': 'world-bc', 'c61': 'world-d'}
+
+# the doc's images, by file, and the diagrams they are (its Transition Risk,
+# image1, is set by its section instead, below)
+IMAGES = {'image2.png': 'typology-existential-risk', 'image4.png': 'four-worlds',
+          'image5.png': 'hypothesis-chain',
+          'image3.png': 'fermi-two-solutions'}
+
+# where each diagram goes: after the paragraph that begins with these words
+# (None: where the doc has its image)
+FIGURES = {
+    'typology-existential-risk': None,
+    'three-perspective-shifts': 'Thirdly, it is an orientation of reflexivity',
+    'anatomy-world-system': 'The capitalist world-system can be decomposed',
+    'five-phases': 'Control mechanisms could be implemented',
+    'four-worlds': None,
+    'coupled-races': 'Unilateral restraint is penalised at both levels',
+    'transition-risk': 'The passage from World A to World D',
+    'hypothesis-chain': None,
+    'fermi-two-solutions': None,
+    'objections-replies': 'Dark Triad. Power-seeking',
+}
+
+# the diagrams' sizes and titles, for the figures' dimensions and alt text
+DIAGRAM_SVG = {
+    'four-worlds': 'tools/diagrams/four-worlds/svg/four-worlds-tinted.svg',
+}
+
+# short addresses and contents-menu labels for the sections
+SECTIONS = {
+    'The (Capitalist) World-System: Analysis of the AI Race': ('world-system', 'The World-System'),
+    'Four Possible World-Systems: Modal Thought Experiment': ('four-worlds', 'Four World-Systems'),
+    'Implications: From World A to World D': ('implications', 'Implications'),
+    'The Capitalist World-System Self-Destruction Hypothesis': ('hypothesis', 'The Hypothesis'),
+}
+
+# paragraphs of the doc left out: an unfinished line
+SKIP = {'2. Furthermore,'}
+
+
+def diagram_info(name):
+    path = DIAGRAM_SVG.get(name, 'tools/diagrams/svg/%s.svg' % name)
+    s = re.sub(r'base64,[^)]*\)', '', open(path, encoding='utf-8').read())
+    texts = [html.unescape(re.sub(r'<[^>]+>', '', t)) for t in re.findall(r'<text[^>]*>(.*?)</text>', s, re.S)]
+    return texts[0].strip(), texts[1].strip()
+
+
+def slug(t):
+    return re.sub(r'[^a-z0-9]+', '-', t.lower().replace('&', ' ')).strip('-') or 'section'
+
+
+def text_of(h):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', h))).strip()
+
+
+def unredirect(href):
+    m = re.match(r'https://www\.google\.com/url\?q=([^&]+)', href)
+    if m:
+        from urllib.parse import unquote
+        return unquote(m.group(1))
+    return href
+
+
+class Doc(HTMLParser):
+    """The doc as a list of blocks: (kind, classes, inline html, images)."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks, self.cur, self.stack, self.notes = [], None, [], {}
+        self.in_note = None
+        self.link = None
+        self.ref = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = set((a.get('class') or '').split())
+        if tag in ('p', 'li', 'h1', 'h2', 'h3', 'h4'):
+            self.cur = {'t': tag, 'cls': cls, 'h': [], 'img': []}
+            return
+        if self.cur is None:
+            return
+        if tag == 'span':
+            self.stack.append(cls)
+        elif tag == 'img':
+            self.cur['img'].append(a.get('src', '').split('/')[-1])
+        elif tag == 'a':
+            href = a.get('href', '')
+            if href.startswith('#ftnt_ref'):        # the number before a footnote
+                self.in_note = href[len('#ftnt_ref'):]
+                self.link = 'skip'
+            elif href.startswith('#ftnt'):          # a footnote's mark in the text
+                self.ref = href[len('#ftnt'):]
+                self.link = 'skip'
+            else:
+                url = html.escape(unredirect(href))
+                self.cur['h'].append('<a href="%s" target="_blank" rel="noopener">' % url)
+                self.link = 'open'
+
+    def handle_endtag(self, tag):
+        if tag == 'span' and self.stack:
+            self.stack.pop()
+        elif tag == 'a' and self.cur is not None:
+            if self.link == 'open':
+                self.cur['h'].append('</a>')
+            elif self.ref:
+                self.cur['h'].append('\x00NOTE%s\x00' % self.ref)
+                self.ref = None
+            self.link = None
+        elif tag in ('p', 'li', 'h1', 'h2', 'h3', 'h4') and self.cur is not None:
+            b = self.cur
+            b['h'] = re.sub(r'\s+', ' ', ''.join(b['h'])).replace('</em><em>', '').replace('</strong><strong>', '')
+            if self.in_note:
+                self.notes.setdefault(self.in_note, []).append(b['h'].strip())
+            else:
+                self.blocks.append(b)
+            self.cur = None
+            self.stack = []
+
+    def handle_data(self, data):
+        if self.cur is None or self.link == 'skip':
+            return
+        cls = set().union(*self.stack) if self.stack else set()
+        t = html.escape(data, quote=False)
+        if not data.strip():
+            self.cur['h'].append(t)
+            return
+        if cls & ITALIC:
+            t = '<em>%s</em>' % t
+        if cls & BOLD:
+            t = '<strong>%s</strong>' % t
+        for c, name in COLOUR.items():
+            if c in cls:
+                t = '<span class="%s">%s</span>' % (name, t)
+        self.cur['h'].append(t)
+
+
+def tidy(h):
+    h = h.strip()
+    # spaces and punctuation outside the emphasis
+    for tag in ('em', 'strong'):
+        h = re.sub(r'<%s>(\s+)' % tag, r'\1<%s>' % tag, h)
+        h = re.sub(r'(\s+)</%s>' % tag, r'</%s>\1' % tag, h)
+        h = h.replace('<%s></%s>' % (tag, tag), '')
+    return h.strip()
+
+
+def main(path):
+    doc = Doc()
+    doc.feed(open(path, encoding='utf-8').read())
+    notes = {k: tidy(' '.join(v)) for k, v in doc.notes.items()}
+    blocks = doc.blocks
+
+    title = subtitle = None
+    sections = []          # {id, title, items: [(kind, value)]}
+    used = set()
+    intro = {'id': 'overview', 'title': 'Introduction', 'items': []}
+    sections.append(intro)
+    used.add('overview')
+    seen_h1 = False
+    note_order = []
+
+    def uid(t):
+        sid, n = slug(t), 2
+        base = sid
+        while sid in used:
+            sid, n = '%s-%d' % (base, n), n + 1
+        used.add(sid)
+        return sid
+
+    def figure(name):
+        sections[-1]['items'].append(('fig', name))
+        FIGURES.pop(name, None)
+
+    for b in blocks:
+        t, h = b['t'], tidy(b['h'])
+        txt = text_of(h.replace('\x00', ' '))
+        if t == 'p' and 'title' in b['cls']:
+            title = txt
+            continue
+        if title and txt.startswith('By ') and not sections[0]['items']:
+            continue
+        for img in b['img']:
+            if IMAGES.get(img) in FIGURES:
+                figure(IMAGES[img])
+        if not txt or txt in SKIP:
+            continue
+        if t == 'h1' and txt == 'Endnotes':
+            break
+        if t == 'h1' or (t == 'p' and txt == 'Objections'):
+            seen_h1 = True
+            sid, toc = SECTIONS.get(txt, (None, None))
+            sections.append({'id': uid(sid or txt), 'title': txt, 'toc': toc, 'items': []})
+            continue
+        if t in ('h2', 'h3', 'h4') and len(txt) < 140:
+            level = {'h2': 3, 'h3': 4, 'h4': 5}[t]
+            # addressed by the words before a colon, without a number
+            short = re.sub(r'^\d+\.\s*', '', txt.split(':')[0])
+            sections[-1]['items'].append(('h', (level, uid(short), txt)))
+            continue
+        kind = 'p'
+        if t == 'li' or re.match(r'<strong>[^<]{2,80}</strong>\s', h + ' ') and t == 'p' and not h.startswith('<strong>1.'):
+            kind = 'label' if h.startswith('<strong>') else 'li'
+        elif 'c21' in b['cls']:
+            kind = 'quote'
+        sections[-1]['items'].append((kind, h))
+        for name, start in list(FIGURES.items()):
+            if start and txt.startswith(start):
+                figure(name)
+
+    if FIGURES:
+        sys.exit('Diagrams not placed: ' + ', '.join(FIGURES))
+
+    # the footnote marks: a sidenote at each, numbered in order
+    def notes_in(h):
+        def rep(m):
+            k = m.group(1)
+            note_order.append(k)
+            n = len(note_order)
+            body = notes.get(k, '')
+            body = re.sub(r'^\s*', '', body)
+            return ('<a class="sidenote-ref" id="ref-%d" href="#note-%d" aria-label="Note %d"></a>'
+                    '<span class="sidenote" id="note-%d" role="note"><a class="sidenote-label" href="#ref-%d" '
+                    'aria-label="Back to note %d in the text"></a>%s</span>') % (n, n, n, n, n, n, body)
+        return re.sub(r'\x00NOTE(\d+)\x00', rep, h)
+
+    I = ' ' * 14
+    out = []
+    for i, s in enumerate(sections):
+        nxt = sections[i + 1]['id'] if i + 1 < len(sections) else None
+        out.append('            <section id="%s">' % s['id'])
+        if s['id'] == 'overview' and nxt:
+            out.append(I + '<button class="next-screen next-screen-overview" type="button" data-target="%s" aria-label="Continue to the next section">' % nxt)
+            out.append('                ' + ARROW)
+            out.append(I + '</button>')
+            out.append('')
+        toc = ' data-toc="%s"' % html.escape(s['toc']) if s.get('toc') else ''
+        out.append(I + '<h2%s><a class="heading-link" href="#%s">%s</a></h2>' % (toc, s['id'], html.escape(s['title'], quote=False)))
+        items, j = s['items'], 0
+        while j < len(items):
+            k, v = items[j]
+            out.append('')
+            if k == 'h':
+                level, sid, ht = v
+                out.append(I + '<h%d id="%s"><a class="heading-link" href="#%s">%s</a></h%d>' % (level, sid, sid, html.escape(ht, quote=False), level))
+            elif k == 'fig':
+                t1, t2 = diagram_info(v)
+                s_ = re.sub(r'base64,[^)]*\)', '', open(DIAGRAM_SVG.get(v, 'tools/diagrams/svg/%s.svg' % v), encoding='utf-8').read())
+                from PIL import Image
+                w, hgt = Image.open('assets/diagrams/%s-fig.webp' % v).size
+                alt = html.escape('%s: %s' % (t1, t2))
+                out.append(I + '<figure class="article-figure diagram-figure" id="figure-%s">' % v)
+                out.append(I + '  <a class="diagram-link" href="diagram/#%s" aria-label="%s, on the Diagrams page">' % (v, html.escape(t1)))
+                out.append(I + '    <img class="fig-light" src="assets/diagrams/%s-fig.webp" width="%d" height="%d" loading="lazy" alt="%s">' % (v, w // 2, hgt // 2, alt))
+                out.append(I + '    <img class="fig-dark" src="assets/diagrams/%s-fig-dark.webp" width="%d" height="%d" loading="lazy" alt="%s">' % (v, w // 2, hgt // 2, alt))
+                out.append(I + '  </a>')
+                out.append(I + '</figure>')
+            elif k == 'quote':
+                lines = []
+                while j < len(items) and items[j][0] == 'quote':
+                    lines.append('<p>%s</p>' % notes_in(items[j][1]))
+                    j += 1
+                out.append(I + '<blockquote class="block-quote">%s</blockquote>' % ''.join(lines))
+                continue
+            elif k in ('label', 'li'):
+                cls = 'dash-list label-list' if k == 'label' else 'dash-list live-list'
+                out.append(I + '<ul class="%s">' % cls)
+                while j < len(items) and items[j][0] == k:
+                    out.append(I + '  <li>%s</li>' % notes_in(items[j][1]))
+                    j += 1
+                out.append(I + '</ul>')
+                continue
+            else:
+                out.append(I + '<p>%s</p>' % notes_in(v))
+            j += 1
+        out.append('            </section>')
+        out.append('')
+    body = '\n'.join(out).rstrip() + '\n'
+
+    site = open(ARTICLE, encoding='utf-8').read()
+    start = site.index('<div class="article-body">')
+    end = site.rindex('</div>', start, site.index('</article>'))
+    site = site[:start] + '<div class="article-body">\n' + body + '          ' + site[end:]
+
+    if title:
+        main_t, _, sub = title.partition(':')
+        # the title on two lines, broken at the space nearest its middle
+        words = main_t.split()
+        cut = min(range(1, len(words)), key=lambda k: abs(len(' '.join(words[:k])) - len(' '.join(words[k:])))) if len(words) > 1 else 1
+        lines = ' '.join('<span class="title-line">%s</span>' % html.escape(' '.join(p), quote=False) for p in (words[:cut], words[cut:]) if p)
+        site = re.sub(r'(<h1 class="article-title"><a class="heading-link title-top" href="#">).*?(</a></h1>)',
+                      lambda m: m.group(1) + lines + m.group(2),
+                      site, count=1, flags=re.S)
+        if sub.strip():
+            site = re.sub(r'(<p class="article-subtitle">).*?(</p>)',
+                          lambda m: m.group(1) + html.escape(sub.strip(), quote=False) + m.group(2), site, count=1, flags=re.S)
+    open(ARTICLE, 'w', encoding='utf-8').write(site)
+    print('%d sections, %d notes: %s' % (len(sections), len(note_order), ', '.join(s['id'] for s in sections)))
+    missing = set(notes) - set(note_order)
+    if missing:
+        print('Footnotes without a mark in the text:', ', '.join(sorted(missing, key=int)))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
