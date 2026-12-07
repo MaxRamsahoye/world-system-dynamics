@@ -64,7 +64,7 @@ FIGURE_TEXT = {'four-worlds': 2}
 BANDED = {'overview'}
 
 # the subtitle, the site's own (the Doc's subtitle joins the title)
-SUBTITLE = ('A complex sociological solution to the Fermi Paradox drawing on world-systems theory, '
+SUBTITLE = ('A complex sociological solution to the <em>Fermi Paradox</em> drawing on <em>world-systems theory</em>, '
             'critical political economy and science &amp; technology studies.')
 
 # the diagrams' sizes and titles, for the figures' dimensions and alt text
