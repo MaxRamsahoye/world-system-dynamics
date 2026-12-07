@@ -1759,7 +1759,17 @@
       color: var(--link-blue);
     }
 
-    .article-body .chapter-band .sidenote-ref {
+    /* its note, higher: level with the top of its paragraph */
+    @media (min-width: 1181px) {
+      .article-body .chapter-band .sidenote {
+        margin-top: -24px;
+      }
+    }
+
+    .article-body .chapter-band .sidenote-ref,
+    .article-body .chapter-band .sidenote-label,
+    .article-body .chapter-band .sidenote-label:hover,
+    .article-body .chapter-band .sidenote-label.note-active {
       color: inherit;
     }
 
