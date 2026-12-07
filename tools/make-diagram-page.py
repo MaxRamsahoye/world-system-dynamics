@@ -19,9 +19,14 @@ MENU = [('typology-existential-risk', 'Typology'), ('three-perspective-shifts', 
         ('hypothesis-chain', 'Hypothesis'), ('fermi-two-solutions', 'Fermi Paradox'),
         ('objections-replies', 'Objections')]
 
-DESC = ('Ten diagrams from <a class="plain-link" href="../"><em>The Capitalist Self-Destruction Hypothesis</em></a>: '
+# drawn, and given a page, but hidden: out of the menu, the index and the
+# pager, and kept from search engines (its page is reached only by its address)
+HIDDEN = {'objections-replies'}
+SHOWN = [m for m in MENU if m[0] not in HIDDEN]
+
+DESC = ('Nine diagrams from <a class="plain-link" href="../"><em>The Capitalist Self-Destruction Hypothesis</em></a>: '
         'the source of existential risk relocated from humanity to the world-system, the races it runs, '
-        'the four possible world-systems, and the hypothesis and its objections. Each can be explored: '
+        'the four possible world-systems, and the hypothesis. Each can be explored: '
         'point to any part to see what it connects to.')
 
 SITE = 'https://maxramsahoye.github.io/world-system-dynamics/'
@@ -368,7 +373,7 @@ def plain(s):
 
 def menu(current, up):
     items = ['      <li><a href="%s"%s>All Diagrams</a></li>' % (up or './', ' aria-current="page"' if current is None else '')]
-    for key, label in MENU:
+    for key, label in SHOWN:
         href = ('%s/' % key) if current is None else ('./' if key == current else '../%s/' % key)
         items.append('      <li><a href="%s"%s>%s</a></li>' % (href, ' aria-current="page"' if key == current else '', label))
     return '    <nav aria-label="The diagrams"><ul class="view-tabs">\n%s\n    </ul></nav>' % '\n'.join(items)
@@ -407,7 +412,7 @@ def main():
 
     # the index
     cards = []
-    for i, (key, _) in enumerate(MENU, 1):
+    for i, (key, _) in enumerate(SHOWN, 1):
         t, s = info[key]
         cards.append(
             '      <li class="dg-card"><a href="%s/">\n'
@@ -424,26 +429,30 @@ def main():
                  '    <ul class="dg-grid" aria-label="The diagrams">\n%s\n    </ul>\n'
                  '    </div>\n'
                  '  </main>') % (DESC, menu(None, None), '\n'.join(cards))
-    page = frame(shell, 1, 'Diagrams', 'Ten diagrams from The Capitalist Self-Destruction Hypothesis.', 'diagram/', main_html, '.dg-grid')
+    page = frame(shell, 1, 'Diagrams', 'Nine diagrams from The Capitalist Self-Destruction Hypothesis.', 'diagram/', main_html, '.dg-grid')
     open('diagram/index.html', 'w', encoding='utf-8').write(page)
 
     # a page for each
-    for i, (key, _) in enumerate(MENU):
+    for key, _ in MENU:
         t, s = info[key]
-        prev_k = MENU[i - 1][0] if i else None
-        next_k = MENU[i + 1][0] if i + 1 < len(MENU) else None
+        hidden = key in HIDDEN
+        i = SHOWN.index((key, _)) if not hidden else None
+        prev_k = SHOWN[i - 1][0] if i else None
+        next_k = SHOWN[i + 1][0] if i is not None and i + 1 < len(SHOWN) else None
         pager = '    <nav class="dg-pager" aria-label="The other diagrams">\n'
         if prev_k:
             pager += '      <a class="dg-prev" href="../%s/"><span class="dg-pager-dir">← Diagram %d</span><span class="dg-pager-name">%s</span></a>\n' % (prev_k, i, info[prev_k][0])
         if next_k:
             pager += '      <a class="dg-next" href="../%s/"><span class="dg-pager-dir">Diagram %d →</span><span class="dg-pager-name">%s</span></a>\n' % (next_k, i + 2, info[next_k][0])
         pager += '    </nav>'
+        if hidden:
+            pager = ''
         in_article = ''
         if 'id="figure-%s"' % key in article:
             in_article = '    <p class="dg-in-article"><a href="../../#figure-%s">See it in the article →</a></p>\n\n' % key
         main_html = ('  <main class="page-main">\n'
                      '    <div class="dg-top wide-top">\n'
-                     '    <p class="dg-kicker">Diagram %d</p>\n'
+                     '    <p class="dg-kicker">%s</p>\n'
                      '    <h1 class="page-title"><a class="heading-link title-top" href="#">%s</a></h1>\n'
                      '    <p class="page-intro">%s</p>\n'
                      '    </div>\n\n'
@@ -452,11 +461,13 @@ def main():
                      '    <div class="dg-diagram wsd" data-diagram="%s" data-headless></div>\n\n'
                      '%s%s\n'
                      '    </div>\n'
-                     '  </main>') % (i + 1, t, s, menu(key, '../'), key, in_article, pager)
+                     '  </main>') % ('Diagram' if hidden else 'Diagram %d' % (i + 1), t, s, menu(key, '../'), key, in_article, pager)
         os.makedirs('diagram/%s' % key, exist_ok=True)
         page = frame(shell, 2, plain(t), plain(s), 'diagram/%s/' % key, main_html, '.dg-diagram')
+        if hidden:
+            page = page.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <meta name="robots" content="noindex">', 1)
         open('diagram/%s/index.html' % key, 'w', encoding='utf-8').write(page)
-    print('diagram/: the index and %d diagrams' % len(MENU))
+    print('diagram/: the index and %d diagrams (%d hidden)' % (len(MENU), len(HIDDEN)))
 
 
 if __name__ == '__main__':
