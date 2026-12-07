@@ -2330,6 +2330,11 @@
 
       .main-area {
         grid-column: 1;
+        /* the width of the screen, never of its widest content: a wide
+           diagram scrolls sideways in its own box, rather than widening
+           the page (and, centred, pushing its left edge off the screen) */
+        width: 100%;
+        min-width: 0;
         max-width: 660px;
         margin: 0 auto;
       }
