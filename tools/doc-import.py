@@ -63,6 +63,10 @@ FIGURE_TEXT = {'four-worlds': 2}
 # the subsections of the Introduction set on a band of colour
 BANDED = {'overview'}
 
+# notes the site sets elsewhere than the doc: the text before the note's
+# mark in the doc, and the text it goes after instead (in the same section)
+MOVE_NOTES = [('<em>statogenic</em>:', 'the Fermi Paradox,')]
+
 # the subtitle, the site's own (the Doc's subtitle joins the title)
 SUBTITLE = ('A complex sociological solution to the <em>Fermi Paradox</em> drawing on <em>world-systems theory</em>, '
             'critical political economy and science &amp; technology studies.')
@@ -261,6 +265,26 @@ def main(path):
 
     if FIGURES:
         sys.exit('Diagrams not placed: ' + ', '.join(FIGURES))
+
+    # notes moved from where the doc has them: (the text just before the
+    # mark, the text the mark goes after, later in the same section)
+    for before, after in MOVE_NOTES:
+        for sec in sections:
+            items = sec['items']
+            src = next((i for i, (k, v) in enumerate(items) if isinstance(v, str) and re.search(re.escape(before) + r'\x00NOTE\d+\x00', v)), None)
+            if src is None:
+                continue
+            mark = re.search(re.escape(before) + r'(\x00NOTE\d+\x00)', items[src][1]).group(1)
+            dst = next((i for i in range(src, len(items)) if isinstance(items[i][1], str) and after in items[i][1].replace(mark, '')), None)
+            if dst is None:
+                sys.exit('Note not moved: no %r after %r' % (after, before))
+            k, v = items[src]
+            items[src] = (k, v.replace(before + mark, before, 1))
+            k, v = items[dst]
+            items[dst] = (k, v.replace(after, after + mark, 1))
+            break
+        else:
+            sys.exit('Note not moved: no note after %r' % before)
 
     # the footnote marks: a sidenote at each, numbered in order
     def notes_in(h):
