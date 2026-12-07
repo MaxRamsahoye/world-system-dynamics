@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link id="favicon-ico" rel="icon" href="favicon/favicon-light.ico?v=w" sizes="any">
-  <link id="favicon-32" rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32-light.png?v=w">
-  <link id="favicon-192" rel="icon" type="image/png" sizes="192x192" href="favicon/favicon-192-light.png?v=w">
-  <link id="favicon-apple" rel="apple-touch-icon" href="favicon/apple-touch-icon-light.png?v=w">
+  <link id="favicon-ico" rel="icon" href="favicon/favicon-light.ico?v=clock" sizes="any">
+  <link id="favicon-32" rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32-light.png?v=clock">
+  <link id="favicon-192" rel="icon" type="image/png" sizes="192x192" href="favicon/favicon-192-light.png?v=clock">
+  <link id="favicon-apple" rel="apple-touch-icon" href="favicon/apple-touch-icon-light.png?v=clock">
   <script>
     (function () {
       try {
@@ -38,10 +38,10 @@
         }
         if (t === 'dark') {
           var suffix = 'dark';
-          document.getElementById('favicon-ico').href = 'favicon/favicon-' + suffix + '.ico?v=w';
-          document.getElementById('favicon-32').href = 'favicon/favicon-32-' + suffix + '.png?v=w';
-          document.getElementById('favicon-192').href = 'favicon/favicon-192-' + suffix + '.png?v=w';
-          document.getElementById('favicon-apple').href = 'favicon/apple-touch-icon-' + suffix + '.png?v=w';
+          document.getElementById('favicon-ico').href = 'favicon/favicon-' + suffix + '.ico?v=clock';
+          document.getElementById('favicon-32').href = 'favicon/favicon-32-' + suffix + '.png?v=clock';
+          document.getElementById('favicon-192').href = 'favicon/favicon-192-' + suffix + '.png?v=clock';
+          document.getElementById('favicon-apple').href = 'favicon/apple-touch-icon-' + suffix + '.png?v=clock';
         }
       } catch (e) {}
       try {
@@ -68,7 +68,7 @@
   <meta property="og:image" content="https://maxramsahoye.github.io/world-system-dynamics/preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Four squares, red, amber, amber and green: the four possible world-systems, the site’s loading mark">
+  <meta property="og:image:alt" content="A clock face, its minute hand three minutes to midnight, the time left in crimson: the Doomsday Clock, the site’s loading mark">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -584,48 +584,77 @@
       stroke: var(--link);
     }
 
-    /* the default loading screen: the four possible world-systems as a
-       two-by-two grid, set down one by one in the ink, then coloured as in
-       the diagrams (the ring above is kept as the fallback) */
-    .loader-worlds {
-      display: grid;
-      grid-template-columns: repeat(2, 36px);
-      gap: 6px;
-      --world-a: #c8402f;
-      --world-bc: #d39222;
-      --world-d: #3a8f55;
+    /* the default loading screen: the Doomsday Clock. The dial is drawn, the
+       hours set round it, then the minute hand ticks from a quarter to
+       towards midnight, the time left (crimson) narrowing as it goes, and
+       stops three minutes short: as the favicon (tools/make-favicon.py)
+       (the ring above is kept as the fallback) */
+    .loader .loader-clock {
+      width: 84px;
+      height: 84px;
+      overflow: visible;
+      transform: none;
+      --clock-red: #dc143c;
     }
 
-    html[data-theme="dark"] .loader-worlds {
-      --world-a: #e8604d;
-      --world-bc: #e9ac3f;
-      --world-d: #55b877;
+    html[data-theme="dark"] .loader-clock {
+      --clock-red: #ff4d6a;
     }
 
-    .loader-world {
-      width: 36px;
-      height: 36px;
-      border-radius: 2px;
-      background: var(--canvas-ink);
+    .loader-clock .clock-dial {
+      fill: none;
+      stroke: var(--canvas-ink);
+      stroke-width: 3.4;
+      stroke-dasharray: 276.5;
+      stroke-dashoffset: 276.5;
+      transform: rotate(-90deg);
+      transform-origin: 50px 50px;
+      animation: clock-dial-in 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    .loader-clock .clock-hour {
+      fill: var(--canvas-ink);
       opacity: 0;
-      transform: scale(0.55);
-      animation: loader-world-in var(--dur) cubic-bezier(0.22, 1, 0.36, 1) var(--delay) forwards;
-      transition: background-color 0.35s ease;
+      animation: clock-fade 0.3s ease var(--delay) forwards;
     }
 
-    .loader.loader-complete .loader-world-a { background: var(--world-a); }
-    .loader.loader-complete .loader-world-b,
-    .loader.loader-complete .loader-world-c { background: var(--world-bc); }
-    .loader.loader-complete .loader-world-d { background: var(--world-d); }
-
-    @keyframes loader-world-in {
-      to {
-        opacity: 1;
-        transform: none;
-      }
+    .loader-clock .clock-left {
+      fill: var(--clock-red);
+      opacity: 0;
+      animation: clock-fade 0.4s ease 0.9s forwards;
     }
 
-    .loader.loader-stacking svg {
+    .loader-clock .clock-hands {
+      stroke: var(--canvas-ink);
+      stroke-linecap: round;
+      opacity: 0;
+      animation: clock-fade 0.3s ease 0.8s forwards;
+    }
+
+    .loader-clock .clock-hub {
+      fill: var(--canvas-ink);
+    }
+
+    /* the hand stops: the time left pulses once */
+    .loader.loader-complete .clock-left {
+      animation: clock-fade 0s forwards, clock-pulse 0.7s ease-out;
+    }
+
+    @keyframes clock-dial-in {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes clock-fade {
+      to { opacity: 1; }
+    }
+
+    @keyframes clock-pulse {
+      0% { opacity: 1; }
+      35% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+
+    .loader.loader-stacking > svg:not(.loader-clock) {
       display: none;
     }
 
@@ -2458,8 +2487,7 @@
         // The page script plays the completion chord on this.
         window.loaderComplete = true;
         document.dispatchEvent(new Event('loadercomplete'));
-        // the finished stack (already blue from the moment the last slab
-        // landed) holds a moment, then fades away
+        // the stopped clock holds a moment, then fades away
         var stacking = loader.classList.contains('loader-stacking');
         var hold = stacking ? Math.max(200, 650 - (performance.now() - (window.loaderBlueAt || 0))) : 200;
         loader.classList.add('loader-complete');
@@ -2473,63 +2501,109 @@
         }, hold);
       }
 
-      // Default: the stack. The ring stays as the fallback, for anyone who
+      // Default: the clock. The ring stays as the fallback, for anyone who
       // prefers reduced motion (or who sets localStorage.loader = 'ring').
       var useRing = false;
       try { useRing = localStorage.getItem('loader') === 'ring'; } catch (e) {}
       if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) useRing = true;
       if (!useRing) {
-        // the four possible world-systems, A to D, set down one by one in
-        // the ink, then each takes its colour: A red, B and C amber, D green
-        var STEP = 420, DUR = 700, MAX_WAIT = 7000;
-        var grid = document.createElement('div');
-        grid.className = 'loader-worlds';
-        ['a', 'b', 'c', 'd'].forEach(function (k, i) {
-          var cell = document.createElement('span');
-          cell.className = 'loader-world loader-world-' + k;
-          cell.style.setProperty('--delay', (i * STEP) + 'ms');
-          cell.style.setProperty('--dur', DUR + 'ms');
-          grid.appendChild(cell);
-        });
-        loader.appendChild(grid);
+        // the Doomsday Clock: the minute hand ticks from a quarter to
+        // (-90 degrees) to three minutes to midnight (-18), as the favicon
+        var NS = 'http://www.w3.org/2000/svg';
+        var FROM = -90, TO = -18, TICKS = 8, START = 1000, STEP = 230, SNAP = 140, MAX_WAIT = 7000;
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('class', 'loader-clock');
+        function el(name, attrs) {
+          var e = document.createElementNS(NS, name);
+          for (var k in attrs) e.setAttribute(k, attrs[k]);
+          svg.appendChild(e);
+          return e;
+        }
+        function pt(deg, r) {
+          var a = (deg - 90) * Math.PI / 180;
+          return [50 + r * Math.cos(a), 50 + r * Math.sin(a)];
+        }
+        var left = el('path', { 'class': 'clock-left' });
+        el('circle', { 'class': 'clock-dial', cx: 50, cy: 50, r: 44 });
+        for (var h = 1; h < 12; h++) {
+          var q = pt(h * 30, 35);
+          var dot = el('circle', { 'class': 'clock-hour', cx: q[0], cy: q[1], r: h % 3 ? 1.5 : 2.4 });
+          dot.style.setProperty('--delay', (250 + h * 40) + 'ms');
+        }
+        var hands = el('g', { 'class': 'clock-hands' });
+        var hourHand = document.createElementNS(NS, 'line');
+        var minHand = document.createElementNS(NS, 'line');
+        hourHand.setAttribute('stroke-width', 4.4);
+        minHand.setAttribute('stroke-width', 2.8);
+        hands.appendChild(hourHand);
+        hands.appendChild(minHand);
+        el('circle', { 'class': 'clock-hub', cx: 50, cy: 50, r: 3.4 });
+        loader.appendChild(svg);
         loader.classList.add('loader-stacking');
-        var built = 3 * STEP + DUR + 120;
-        var t0 = performance.now();
-        // a soft note as each world is set down, rising a step each time (the
-        // browser may hold sound back until the page has been interacted with)
-        var layerCtx = null;
-        function layerSound(i) {
+
+        function setHands(min) {
+          var m = pt(min, 36), hr = pt(min / 12, 23);
+          minHand.setAttribute('x1', 50); minHand.setAttribute('y1', 50);
+          minHand.setAttribute('x2', m[0]); minHand.setAttribute('y2', m[1]);
+          hourHand.setAttribute('x1', 50); hourHand.setAttribute('y1', 50);
+          hourHand.setAttribute('x2', hr[0]); hourHand.setAttribute('y2', hr[1]);
+          var w = pt(min, 38), top = pt(0, 38);
+          left.setAttribute('d', 'M50 50L' + w[0] + ' ' + w[1] + 'A38 38 0 0 1 ' + top[0] + ' ' + top[1] + 'Z');
+        }
+        setHands(FROM);
+
+        // a soft tick as the minute hand moves (the browser may hold sound
+        // back until the page has been interacted with)
+        var tickCtx = null;
+        function tickSound(last) {
           try {
-            if (!layerCtx) {
+            if (!tickCtx) {
               var AC = window.AudioContext || window.webkitAudioContext;
               if (!AC) return;
-              layerCtx = new AC();
+              tickCtx = new AC();
             }
-            if (layerCtx.state === 'suspended') layerCtx.resume();
-            var when = layerCtx.currentTime;
-            var freq = [130.81, 164.81, 196.00, 261.63][i % 4];   // C3 E3 G3 C4
-            [[freq, 0.05, 0.7], [freq * 2, 0.012, 0.35]].forEach(function (partial) {
-              var osc = layerCtx.createOscillator();
-              osc.type = 'sine';
-              osc.frequency.value = partial[0];
-              var gain = layerCtx.createGain();
-              gain.gain.setValueAtTime(0, when);
-              gain.gain.linearRampToValueAtTime(partial[1], when + 0.008);
-              gain.gain.exponentialRampToValueAtTime(0.0001, when + partial[2]);
-              osc.connect(gain).connect(layerCtx.destination);
-              osc.start(when);
-              osc.stop(when + partial[2]);
-            });
+            if (tickCtx.state === 'suspended') tickCtx.resume();
+            var when = tickCtx.currentTime;
+            var osc = tickCtx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.value = last ? 880 : 1760;
+            var gain = tickCtx.createGain();
+            gain.gain.setValueAtTime(0, when);
+            gain.gain.linearRampToValueAtTime(last ? 0.03 : 0.018, when + 0.003);
+            gain.gain.exponentialRampToValueAtTime(0.0001, when + (last ? 0.25 : 0.05));
+            osc.connect(gain).connect(tickCtx.destination);
+            osc.start(when);
+            osc.stop(when + 0.3);
           } catch (e) {}
         }
-        for (var n = 0; n < 4; n++) {
-          setTimeout(layerSound.bind(null, n), n * STEP + DUR * 0.4);
+
+        var t0 = performance.now();
+        var built = START + (TICKS - 1) * STEP + SNAP + 120;
+        var stepDeg = (TO - FROM) / TICKS;
+        var ticked = 0;
+        // each tick snaps forward and settles, with a slight overshoot
+        function ease(t) {
+          var c = 2.2;
+          return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
         }
-        // the colours come the moment the last world is set down
-        setTimeout(function () {
-          window.loaderBlueAt = performance.now();
-          loader.classList.add('loader-complete');
-        }, 3 * STEP + DUR * 0.55);
+        (function frame(now) {
+          var e = now - START - t0;
+          var angle = FROM;
+          if (e > 0) {
+            var i = Math.min(TICKS - 1, Math.floor(e / STEP));
+            var into = Math.min(1, (e - i * STEP) / SNAP);
+            angle = FROM + stepDeg * (i + ease(into));
+            while (ticked <= i) { tickSound(ticked === TICKS - 1); ticked++; }
+            if (i === TICKS - 1 && into >= 1) angle = TO;
+          }
+          setHands(angle);
+          if (angle === TO && !loader.classList.contains('loader-complete')) {
+            window.loaderBlueAt = performance.now();
+            loader.classList.add('loader-complete');
+          }
+          if (e < (TICKS - 1) * STEP + SNAP) requestAnimationFrame(frame);
+        })(t0);
         (function wait() {
           var elapsed = performance.now() - t0;
           if (elapsed >= built && (ready || elapsed >= MAX_WAIT)) finishLoader();
@@ -3554,10 +3628,10 @@
 
       function setFavicons(isDark) {
         var suffix = isDark ? 'dark' : 'light';
-        document.getElementById('favicon-ico').href = 'favicon/favicon-' + suffix + '.ico?v=w';
-        document.getElementById('favicon-32').href = 'favicon/favicon-32-' + suffix + '.png?v=w';
-        document.getElementById('favicon-192').href = 'favicon/favicon-192-' + suffix + '.png?v=w';
-        document.getElementById('favicon-apple').href = 'favicon/apple-touch-icon-' + suffix + '.png?v=w';
+        document.getElementById('favicon-ico').href = 'favicon/favicon-' + suffix + '.ico?v=clock';
+        document.getElementById('favicon-32').href = 'favicon/favicon-32-' + suffix + '.png?v=clock';
+        document.getElementById('favicon-192').href = 'favicon/favicon-192-' + suffix + '.png?v=clock';
+        document.getElementById('favicon-apple').href = 'favicon/apple-touch-icon-' + suffix + '.png?v=clock';
       }
 
       function currentTheme() {
