@@ -228,6 +228,8 @@ def main():
     page = page.replace('world-system-dynamics/overviews/', 'world-system-dynamics/diagram/')
     page = re.sub(r'  <style>.*?</style>', lambda m: STYLE, page, count=1, flags=re.S)
 
+    # only the diagrams the article sets have a place in it to link to
+    article = open('index.html', encoding='utf-8').read()
     cards, items = [], []
     for i, name in enumerate(ORDER, 1):
         title, sub = info(name)
@@ -241,10 +243,10 @@ def main():
             '      </a></li>' % (name, name, tw // 2, th // 2, name, tw // 2, th // 2, i, t, s))
         items.append(
             '      <li class="dg-item" id="%s">\n'
-            '        <div class="dg-item-head"><p class="dg-num">Diagram %d</p><a href="../#figure-%s">In the article</a></div>\n'
+            '        <div class="dg-item-head"><p class="dg-num">Diagram %d</p>%s</div>\n'
             '        <img class="fig-light" src="../assets/diagrams/%s.webp" width="%d" height="%d" loading="lazy" alt="%s: %s">\n'
             '        <img class="fig-dark" src="../assets/diagrams/%s-dark.webp" width="%d" height="%d" loading="lazy" alt="%s: %s">\n'
-            '      </li>' % (name, i, name, name, fw // 2, fh // 2, t, s, name, fw // 2, fh // 2, t, s))
+            '      </li>' % (name, i, ('<a href="../#figure-%s">In the article</a>' % name) if 'id="figure-%s"' % name in article else '', name, fw // 2, fh // 2, t, s, name, fw // 2, fh // 2, t, s))
 
     main_html = ('  <main class="page-main">\n'
                  '    <div class="dg-top wide-top on-band">\n'

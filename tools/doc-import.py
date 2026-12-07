@@ -21,9 +21,9 @@ How the doc becomes the site:
 - the indented paragraphs become quotations; the paragraphs and list items
   that open with a bold label become a labelled list
 - the doc's red, amber and green worlds keep their colours (the diagrams')
-- the doc's images are the diagrams of tools/diagrams; each is placed with
-  the text it belongs to (see FIGURES), and the diagrams the doc does not
-  show are placed there too, each linking to the Diagrams page
+- the doc's images are diagrams of tools/diagrams; each is set where the doc
+  has it, in its light and dark versions, linking to the Diagrams page (the
+  diagrams the doc does not show are on the Diagrams page only)
 """
 import html
 import re
@@ -41,26 +41,15 @@ ITALIC = {'c10', 'c5', 'c8'}
 BOLD = {'c19'}
 COLOUR = {'c60': 'world-a', 'c51': 'world-bc', 'c61': 'world-d'}
 
-# the doc's images, by file, and the diagrams they are (its Transition Risk,
-# image1, is set by its section instead, below)
+# the doc's images, by file, and the diagrams they are. The article shows
+# these and only these, each where the doc has it.
 IMAGES = {'image2.png': 'typology-existential-risk', 'image4.png': 'four-worlds',
-          'image5.png': 'hypothesis-chain',
+          'image1.png': 'transition-risk', 'image5.png': 'hypothesis-chain',
           'image3.png': 'fermi-two-solutions'}
 
-# where each diagram goes: after the paragraph that begins with these words
-# (None: where the doc has its image)
-FIGURES = {
-    'typology-existential-risk': None,
-    'three-perspective-shifts': 'Thirdly, it is an orientation of reflexivity',
-    'anatomy-world-system': 'The capitalist world-system can be decomposed',
-    'five-phases': 'Control mechanisms could be implemented',
-    'four-worlds': None,
-    'coupled-races': 'Unilateral restraint is penalised at both levels',
-    'transition-risk': 'The passage from World A to World D',
-    'hypothesis-chain': None,
-    'fermi-two-solutions': None,
-    'objections-replies': 'Dark Triad. Power-seeking',
-}
+# the diagrams to place (None: where the doc has its image; otherwise after
+# the paragraph that begins with the words given)
+FIGURES = {name: None for name in IMAGES.values()}
 
 # the diagrams' sizes and titles, for the figures' dimensions and alt text
 DIAGRAM_SVG = {
