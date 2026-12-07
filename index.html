@@ -4057,34 +4057,44 @@
     })();
   </script>
   <script>
-    // each diagram in the article in its own theme, dark unless switched with
-    // the toggle beside its caption (remembered for each diagram), as on
-    // themetacrisis
+    // the diagrams in the article in their own theme, dark unless switched
+    // with the toggle beside any one's caption, which switches them all
+    // (remembered), as on themetacrisis
     (function () {
       var SUN = '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.5" y1="4.5" x2="6.5" y2="6.5"/><line x1="17.5" y1="17.5" x2="19.5" y2="19.5"/><line x1="4.5" y1="19.5" x2="6.5" y2="17.5"/><line x1="17.5" y1="6.5" x2="19.5" y2="4.5"/></svg>';
       var MOON = '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>';
-      document.querySelectorAll('.article-figure.diagram-figure').forEach(function (fig) {
-        var key = 'wsd.diagramTheme.' + fig.id.replace(/^figure-/, '');
-        var t = 'dark';
-        try { if (localStorage.getItem(key) === 'light') t = 'light'; } catch (e) {}
-        fig.setAttribute('data-theme', t);
+      var KEY = 'wsd.diagramTheme';
+      var figs = Array.prototype.slice.call(document.querySelectorAll('.article-figure.diagram-figure'));
+      var btns = [];
+      var theme = 'dark';
+      try {
+        if (localStorage.getItem(KEY) === 'light') theme = 'light';
+        // (each diagram had its own setting once: those are let go)
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf(KEY + '.') === 0) localStorage.removeItem(k); });
+      } catch (e) {}
+      function apply() {
+        figs.forEach(function (fig) { fig.setAttribute('data-theme', theme); });
+        btns.forEach(function (btn) {
+          btn.setAttribute('aria-label', theme === 'dark' ? 'Show the diagrams in the light theme' : 'Show the diagrams in the dark theme');
+        });
+      }
+      figs.forEach(function (fig) {
         var cap = fig.querySelector('figcaption');
         if (!cap) return;
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'embed-theme';
         btn.innerHTML = SUN + MOON;
-        function label() { btn.setAttribute('aria-label', fig.getAttribute('data-theme') === 'dark' ? 'Show this diagram in the light theme' : 'Show this diagram in the dark theme'); }
-        label();
         btn.addEventListener('click', function () {
-          var next = fig.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-          fig.setAttribute('data-theme', next);
-          try { localStorage.setItem(key, next); } catch (e) {}
-          label();
+          theme = theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem(KEY, theme); } catch (e) {}
+          apply();
           document.dispatchEvent(new Event('embedtheme'));
         });
+        btns.push(btn);
         cap.appendChild(btn);
       });
+      apply();
     })();
   </script>
   <script>
