@@ -51,23 +51,20 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="../../assets/site.css?v=b200be51" rel="stylesheet">
   <style>
-    /* a band from the top of the window to just below the intro */
+    /* the top: the title and intro, in the page's own colours */
     .dg-top {
-      position: relative;
-      z-index: 0;
-      margin-bottom: 120px;
+      margin-bottom: 96px;
     }
 
-    .dg-top::before {
-      content: '';
-      position: absolute;
-      top: -180px;
-      bottom: -96px;
-      left: 50%;
-      width: 100vw;
-      transform: translateX(-50%);
-      background: var(--band-bg);
-      z-index: -1;
+    /* no band here: the corner controls in the page's own colours, not the
+       light ones the site gives them over a dark band */
+    html.band-midnight:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band),
+    html.band-black:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band) {
+      --canvas-ink: #000000;
+      --muted: #8c8c8c;
+      --link-blue: #1a3a9c;
+      --track-tint: rgba(0, 0, 0, 0.08);
+      --selection-bg: rgba(186, 220, 240, 0.45);
     }
 
     .dg-top .page-intro {
@@ -167,7 +164,7 @@
         transition: opacity 0.3s ease;
       }
 
-      /* shown once the band is passed (the band is the page's title) */
+      /* shown once the title at the top is passed */
       body.dg-past-top .view-tabs {
         opacity: 1;
         pointer-events: auto;
@@ -358,7 +355,7 @@
   </a>
 
   <main class="page-main">
-    <div class="dg-top wide-top on-band">
+    <div class="dg-top wide-top">
     <p class="dg-kicker">Diagram 4</p>
     <h1 class="page-title"><a class="heading-link title-top" href="#">Five Phases of the Capitalist World-System</a></h1>
     <p class="page-intro">How competition, attractor states and control mechanisms are disrupted by advanced AI</p>
@@ -366,24 +363,24 @@
 
     <div class="dg-body">
     <nav aria-label="The diagrams"><ul class="view-tabs">
-      <li><a href="../../">All Diagrams</a></li>
-      <li><a href="../../typology-existential-risk/">Typology</a></li>
-      <li><a href="../../three-perspective-shifts/">Perspective-shifts</a></li>
-      <li><a href="../../anatomy-world-system/">Anatomy</a></li>
+      <li><a href="../">All Diagrams</a></li>
+      <li><a href="../typology-existential-risk/">Typology</a></li>
+      <li><a href="../three-perspective-shifts/">Perspective-shifts</a></li>
+      <li><a href="../anatomy-world-system/">Anatomy</a></li>
       <li><a href="./" aria-current="page">Five phases</a></li>
-      <li><a href="../../four-worlds/">Four worlds</a></li>
-      <li><a href="../../coupled-races/">Coupled races</a></li>
-      <li><a href="../../transition-risk/">Transition risk</a></li>
-      <li><a href="../../hypothesis-chain/">Hypothesis</a></li>
-      <li><a href="../../fermi-two-solutions/">Fermi Paradox</a></li>
-      <li><a href="../../objections-replies/">Objections</a></li>
+      <li><a href="../four-worlds/">Four worlds</a></li>
+      <li><a href="../coupled-races/">Coupled races</a></li>
+      <li><a href="../transition-risk/">Transition risk</a></li>
+      <li><a href="../hypothesis-chain/">Hypothesis</a></li>
+      <li><a href="../fermi-two-solutions/">Fermi Paradox</a></li>
+      <li><a href="../objections-replies/">Objections</a></li>
     </ul></nav>
 
     <div class="dg-diagram wsd" data-diagram="five-phases" data-headless></div>
 
     <nav class="dg-pager" aria-label="The other diagrams">
-      <a class="dg-prev" href="../../anatomy-world-system/"><span class="dg-pager-dir">← Diagram 3</span><span class="dg-pager-name">Anatomy of the Capitalist World-System</span></a>
-      <a class="dg-next" href="../../four-worlds/"><span class="dg-pager-dir">Diagram 5 →</span><span class="dg-pager-name">Four Possible World-Systems</span></a>
+      <a class="dg-prev" href="../anatomy-world-system/"><span class="dg-pager-dir">← Diagram 3</span><span class="dg-pager-name">Anatomy of the Capitalist World-System</span></a>
+      <a class="dg-next" href="../four-worlds/"><span class="dg-pager-dir">Diagram 5 →</span><span class="dg-pager-name">Four Possible World-Systems</span></a>
     </nav>
     </div>
   </main>
@@ -433,7 +430,7 @@
       }
       var top = document.querySelector('.dg-top');
       function past() {
-        document.body.classList.toggle('dg-past-top', !top || top.getBoundingClientRect().bottom + 96 < 140);
+        document.body.classList.toggle('dg-past-top', !top || top.getBoundingClientRect().bottom < 140);
       }
       window.addEventListener('resize', fit);
       window.addEventListener('scroll', past, { passive: true });

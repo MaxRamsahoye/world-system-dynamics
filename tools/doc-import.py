@@ -52,6 +52,10 @@ IMAGES = {'image2.png': 'typology-existential-risk', 'image4.png': 'four-worlds'
 # the paragraph that begins with the words given)
 FIGURES = {name: None for name in IMAGES.values()}
 
+# the paragraphs straight after a diagram that belong to it (on the diagram
+# rather than in the argument): set within its figure, in its type
+FIGURE_TEXT = {'four-worlds': 2}
+
 # the subsections of the Introduction set on a band of colour
 BANDED = {'chapter'}
 
@@ -298,6 +302,15 @@ def main(path):
                 close_band()
                 out.append(I + '<figure class="article-figure diagram-figure" id="figure-%s">' % v)
                 out.append(I + '  <div class="wsd" data-diagram="%s" data-compact></div>' % v)
+                # the Doc's paragraphs on the diagram itself go with it, in its type
+                n_text = FIGURE_TEXT.get(v, 0)
+                if n_text:
+                    out.append(I + '  <div class="diagram-text">')
+                    for _ in range(n_text):
+                        j += 1
+                        assert items[j][0] == 'p', (v, items[j])
+                        out.append(I + '    <p>%s</p>' % notes_in(items[j][1]))
+                    out.append(I + '  </div>')
                 out.append(I + '  <figcaption class="diagram-more"><a href="diagram/%s/">%s, on its own page</a></figcaption>' % (v, html.escape(t1)))
                 out.append(I + '</figure>')
             elif k == 'quote':

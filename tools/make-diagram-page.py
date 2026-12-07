@@ -27,23 +27,20 @@ DESC = ('Ten diagrams from <a class="plain-link" href="../"><em>The Capitalist S
 SITE = 'https://maxramsahoye.github.io/world-system-dynamics/'
 
 STYLE = '''  <style>
-    /* a band from the top of the window to just below the intro */
+    /* the top: the title and intro, in the page's own colours */
     .dg-top {
-      position: relative;
-      z-index: 0;
-      margin-bottom: 120px;
+      margin-bottom: 96px;
     }
 
-    .dg-top::before {
-      content: '';
-      position: absolute;
-      top: -180px;
-      bottom: -96px;
-      left: 50%;
-      width: 100vw;
-      transform: translateX(-50%);
-      background: var(--band-bg);
-      z-index: -1;
+    /* no band here: the corner controls in the page's own colours, not the
+       light ones the site gives them over a dark band */
+    html.band-midnight:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band),
+    html.band-black:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band) {
+      --canvas-ink: #000000;
+      --muted: #8c8c8c;
+      --link-blue: #1a3a9c;
+      --track-tint: rgba(0, 0, 0, 0.08);
+      --selection-bg: rgba(186, 220, 240, 0.45);
     }
 
     .dg-top .page-intro {
@@ -143,7 +140,7 @@ STYLE = '''  <style>
         transition: opacity 0.3s ease;
       }
 
-      /* shown once the band is passed (the band is the page's title) */
+      /* shown once the title at the top is passed */
       body.dg-past-top .view-tabs {
         opacity: 1;
         pointer-events: auto;
@@ -325,7 +322,7 @@ STYLE = '''  <style>
   </style>'''
 
 # fits each card's diagram to its card, and shows the menu down the left once
-# the band at the top is passed
+# the title at the top is passed
 SCRIPT = '''  <script>
     (function () {
       function fit() {
@@ -339,7 +336,7 @@ SCRIPT = '''  <script>
       }
       var top = document.querySelector('.dg-top');
       function past() {
-        document.body.classList.toggle('dg-past-top', !top || top.getBoundingClientRect().bottom + 96 < 140);
+        document.body.classList.toggle('dg-past-top', !top || top.getBoundingClientRect().bottom < 140);
       }
       window.addEventListener('resize', fit);
       window.addEventListener('scroll', past, { passive: true });
@@ -383,7 +380,6 @@ def frame(shell, depth, title, desc, url, main_html, scope):
     page = page.replace('<title>Overviews — ', '<title>%s — ' % html.escape(title)).replace('content="Overviews — ', 'content="%s — ' % html.escape(title))
     page = page.replace(SITE + 'overviews/', SITE + url)
     page = re.sub(r'  <style>.*?</style>', lambda m: STYLE, page, count=1, flags=re.S)
-    page = re.sub(r'  <main class="page-main">.*?</main>', lambda m: main_html, page, count=1, flags=re.S)
     # the Overviews page's script, which builds it from the article, is not needed
     page = re.sub(r'  <script>\n    // built from the article.*?</script>\n\n', '', page, count=1, flags=re.S)
     page = page.replace('data-start=".ov-top"', 'data-start=".dg-top"').replace('data-show-after=".ov-top"', 'data-show-after=".dg-top"')
@@ -395,6 +391,8 @@ def frame(shell, depth, title, desc, url, main_html, scope):
     if depth == 2:
         page = re.sub(r'((?:href|src|data-base)=")\.\./', r'\1../../', page)
         page = page.replace("new URL('../', location.href)", "new URL('../../', location.href)")
+    # the page's own content last: its links are already written for its depth
+    page = re.sub(r'  <main class="page-main">.*?</main>', lambda m: main_html, page, count=1, flags=re.S)
     return page
 
 
@@ -416,7 +414,7 @@ def main():
             '        <span class="dg-card-text"><span class="dg-num">Diagram %d</span><span class="dg-name">%s</span><span class="dg-sub">%s</span></span>\n'
             '      </a></li>' % (key, key, i, t, s))
     main_html = ('  <main class="page-main">\n'
-                 '    <div class="dg-top wide-top on-band">\n'
+                 '    <div class="dg-top wide-top">\n'
                  '    <h1 class="page-title"><a class="heading-link title-top" href="#">Diagrams</a></h1>\n'
                  '    <p class="page-intro">%s</p>\n'
                  '    </div>\n\n'
@@ -443,7 +441,7 @@ def main():
         if 'id="figure-%s"' % key in article:
             in_article = '    <p class="dg-in-article"><a href="../../#figure-%s">See it in the article →</a></p>\n\n' % key
         main_html = ('  <main class="page-main">\n'
-                     '    <div class="dg-top wide-top on-band">\n'
+                     '    <div class="dg-top wide-top">\n'
                      '    <p class="dg-kicker">Diagram %d</p>\n'
                      '    <h1 class="page-title"><a class="heading-link title-top" href="#">%s</a></h1>\n'
                      '    <p class="page-intro">%s</p>\n'

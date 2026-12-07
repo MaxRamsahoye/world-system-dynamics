@@ -1420,6 +1420,23 @@
       margin: 80px 0 80px calc((100% - min(1000px, 100vw - 48px)) / 2);
     }
 
+    /* the Doc's own words on a diagram, under it, in the diagram's type */
+    .article-figure .diagram-text {
+      margin-top: 8px;
+      font-family: 'Inter Tight', 'Inter', sans-serif;
+      font-size: 16.5px;
+      line-height: 1.55;
+    }
+
+    .article-body .article-figure .diagram-text p {
+      max-width: 820px;
+      margin: 0 0 12px;
+    }
+
+    .article-figure .diagram-text em {
+      font-style: italic;
+    }
+
     .article-figure .diagram-more {
       margin-top: 18px;
       font-family: 'Inter', sans-serif;
@@ -1464,6 +1481,8 @@
 
     /* its Chapter subsection on the band of colour, across the window */
     .article-body .chapter-band {
+      /* below any sidenote still running down the margin above it */
+      clear: both;
       position: relative;
       z-index: 0;
       margin-top: 64px;
@@ -1510,10 +1529,29 @@
 
     /* longer quotations set in from the left, with a thin rule */
     .article-body .block-quote {
+      box-sizing: border-box;
       max-width: 700px;
       margin: 36px 0;
       padding-left: 1.2em;
       border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    }
+
+    /* a sidenote in a quotation: out in the margin with the others (the
+       quotation stops 60px short of the text column) */
+    .article-body .block-quote .sidenote {
+      margin-right: -480px;
+    }
+
+    @media (max-width: 1800px) {
+      .article-body .block-quote .sidenote {
+        margin-right: -300px;
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .article-body .block-quote .sidenote {
+        margin-right: 0;
+      }
     }
 
     .article-body .block-quote p {
@@ -2552,12 +2590,12 @@
 
               <figure class="article-figure diagram-figure" id="figure-four-worlds">
                 <div class="wsd" data-diagram="four-worlds" data-compact></div>
+                <div class="diagram-text">
+                  <p>The four <em>world-systems</em> cross two variables: whether political power is distributed across multiple sovereign states or structured through a <em>singleton</em>, and whether the economy is capitalist or post-capitalist. Each variable carries its own race. Multiple sovereign states generate an arms race through the security dilemma (the <em>statogenic</em> driver); capitalism generates a market race through the systemic imperative to accumulate (the <em>capitalogenic</em> driver).</p>
+                  <p>In <span class="world-a">World A</span> both races operate and reinforce each other, which makes the actually-existing capitalist interstate system the most dangerous. <span class="world-bc">Worlds B and C</span> each eliminate one race but not the other, so risk is reduced but not zero. Only <span class="world-d">World D</span>, a post-capitalist democratic world-government, eliminates both, which is why systematically designing out the two races together is a precondition for <em>macrosecurity</em>. Each transition also carries its own <em>transition risk</em>: the period of world-systems change from <span class="world-a">World A</span> to <span class="world-d">World D</span> may be as dangerous as the condition it exits.</p>
+                </div>
                 <figcaption class="diagram-more"><a href="diagram/four-worlds/">Four Possible World-Systems, on its own page</a></figcaption>
               </figure>
-
-              <p>The four <em>world-systems</em> cross two variables: whether political power is distributed across multiple sovereign states or structured through a <em>singleton</em>, and whether the economy is capitalist or post-capitalist. Each variable carries its own race. Multiple sovereign states generate an arms race through the security dilemma (the <em>statogenic</em> driver); capitalism generates a market race through the systemic imperative to accumulate (the <em>capitalogenic</em> driver).</p>
-
-              <p>In <span class="world-a">World A</span> both races operate and reinforce each other, which makes the actually-existing capitalist interstate system the most dangerous. <span class="world-bc">Worlds B and C</span> each eliminate one race but not the other, so risk is reduced but not zero. Only <span class="world-d">World D</span>, a post-capitalist democratic world-government, eliminates both, which is why systematically designing out the two races together is a precondition for <em>macrosecurity</em>. Each transition also carries its own <em>transition risk</em>: the period of world-systems change from <span class="world-a">World A</span> to <span class="world-d">World D</span> may be as dangerous as the condition it exits.</p>
 
               <h3 id="world-system-a"><a class="heading-link" href="#world-system-a">World-system A: Capitalist Interstate System (Present)</a></h3>
 
