@@ -21,10 +21,10 @@ MENU = [('typology-existential-risk', 'Typology'), ('three-perspective-shifts', 
 
 # drawn, and given a page, but hidden: out of the menu, the index and the
 # pager, and kept from search engines (its page is reached only by its address)
-HIDDEN = {'objections-replies'}
+HIDDEN = {'three-perspective-shifts', 'objections-replies'}
 SHOWN = [m for m in MENU if m[0] not in HIDDEN]
 
-DESC = ('Nine diagrams from <a class="plain-link" href="../"><em>The Capitalist Self-Destruction Hypothesis</em></a>: '
+DESC = ('Eight diagrams from <a class="plain-link" href="../"><em>The Capitalist Self-Destruction Hypothesis</em></a>: '
         'the source of existential risk relocated from humanity to the world-system, the races it runs, '
         'the four possible world-systems, and the hypothesis. Each can be explored: '
         'point to any part to see what it connects to.')
@@ -429,7 +429,7 @@ def main():
                  '    <ul class="dg-grid" aria-label="The diagrams">\n%s\n    </ul>\n'
                  '    </div>\n'
                  '  </main>') % (DESC, menu(None, None), '\n'.join(cards))
-    page = frame(shell, 1, 'Diagrams', 'Nine diagrams from The Capitalist Self-Destruction Hypothesis.', 'diagram/', main_html, '.dg-grid')
+    page = frame(shell, 1, 'Diagrams', 'Eight diagrams from The Capitalist Self-Destruction Hypothesis.', 'diagram/', main_html, '.dg-grid')
     open('diagram/index.html', 'w', encoding='utf-8').write(page)
 
     # a page for each
