@@ -26,6 +26,21 @@ html:is([data-theme="dark"], [data-theme="midnight"]) .wsd {
   --wsd-grn: #55b877;
 }
 
+/* a diagram in the article in its own theme, whatever the page's */
+.article-figure[data-theme="dark"] .wsd {
+  --wsd-red: #e8604d;
+  --wsd-amb: #e9ac3f;
+  --wsd-amb-text: #e9ac3f;
+  --wsd-grn: #55b877;
+}
+
+.article-figure[data-theme="light"] .wsd {
+  --wsd-red: #c8402f;
+  --wsd-amb: #d39222;
+  --wsd-amb-text: #b07610;
+  --wsd-grn: #3a8f55;
+}
+
 .wsd *,
 .wsd *::before,
 .wsd *::after {
