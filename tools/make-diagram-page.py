@@ -397,6 +397,8 @@ def frame(shell, depth, title, desc, url, main_html, scope):
     if depth == 2:
         page = re.sub(r'((?:href|src|data-base)=")\.\./', r'\1../../', page)
         page = page.replace("new URL('../', location.href)", "new URL('../../', location.href)")
+    # no footer on the diagram pages
+    page = re.sub(r'  <footer class="site-footer">.*?</footer>\n', '', page, count=1, flags=re.S)
     # the page's own content last: its links are already written for its depth
     page = re.sub(r'  <main class="page-main">.*?</main>', lambda m: main_html, page, count=1, flags=re.S)
     return page
