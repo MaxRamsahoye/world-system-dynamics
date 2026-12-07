@@ -48,9 +48,9 @@
         if (localStorage.getItem('blueLinks') !== 'off') document.documentElement.classList.add('colour');  // blue links (c): on by default
         // ET Bembo headings are the default; f switches to Inter and back
         if (localStorage.getItem('headings') !== 'sans') document.documentElement.classList.add('serif-headings');
-        // the band colour (b): midnight blue by default, or sepia or black
-        var band = localStorage.getItem('bandColour') || 'midnight';
-        if (band === 'midnight' || band === 'black') document.documentElement.classList.add('band-' + band);
+        // the band colour (b): crimson by default, or sepia, midnight blue or black
+        var band = localStorage.getItem('bandColour') || 'crimson';
+        if (band === 'crimson' || band === 'midnight' || band === 'black') document.documentElement.classList.add('band-' + band);
         // design 2 is the default; d switches to design 1 and back
         if (localStorage.getItem('design') !== '1') document.documentElement.classList.add('design-2');
         // the Overview's shaded band is the default; h switches to dividing lines
@@ -178,19 +178,29 @@
       --canvas-ink: #ffffff;
       --canvas-accent: #ffffff;
       --canvas-track-tint: rgba(255, 255, 255, 0.15);
-      --selection-bg: rgba(180, 205, 235, 0.35);
-      --note-highlight: #3f4852;
-      --rule: #232c4c;
+      --selection-bg: rgba(255, 138, 156, 0.35);
+      --note-highlight: #4b1722;
+      --rule: #3e1320;
       --muted: #8c8c8c;
-      --link-blue: #8ab4f8;
-      /* the bands midnight blue, as on the white theme by default */
-      --inverse-bg: #0d1330;
+      --link-blue: #ffb3bf;
+      /* the crimson, as with the white theme's default band */
+      --inverse-bg: #a50e2d;
       --inverse-ink: #fbf6ec;
-      --inverse-link: #8ab4f8;
+      --inverse-link: #ffb3bf;
     }
 
-    /* b (white theme only) cycles the Overview and footer: light sepia (the
-       default above), midnight blue, black */
+    /* b (white theme only) cycles the Overview and footer: crimson
+       (the default), light sepia (above), midnight blue, black */
+    html.band-crimson:not([data-theme]) {
+      /* links and highlights crimson, rather than blue */
+      --link-blue: #dc143c;
+      --selection-bg: rgba(220, 20, 60, 0.18);
+      --note-highlight: #fadde3;
+      --inverse-bg: #a50e2d;
+      --inverse-ink: #fbf6ec;
+      --inverse-link: #ffb3bf;
+    }
+
     html.band-midnight:not([data-theme]) {
       --inverse-bg: #0d1330;
       --inverse-ink: #fbf6ec;
@@ -1315,7 +1325,7 @@
       --inverse-bg-alt: color-mix(in srgb, var(--inverse-bg) 80%, #000);
     }
 
-    :root:not([data-theme]):not(.band-midnight):not(.band-black) {
+    :root:not([data-theme]):not(.band-crimson):not(.band-midnight):not(.band-black) {
       --inverse-bg-alt: #f1e6d0;
     }
 
@@ -3408,7 +3418,7 @@
       });
 
       // b cycles the Overview and footer colours (white theme); c toggles the blue accent.
-      var BANDS = ['', 'midnight', 'black'];  // '' is light sepia; midnight is the default
+      var BANDS = ['crimson', '', 'midnight', 'black'];  // '' is light sepia; crimson is the default
 
       function cycleBand() {
         var current = BANDS.filter(function (b) { return b && root.classList.contains('band-' + b); })[0] || '';

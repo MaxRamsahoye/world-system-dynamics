@@ -31,8 +31,8 @@
       if (localStorage.getItem('blueLinks') !== 'off') document.documentElement.classList.add('colour');  // blue links (c): on by default
       if (localStorage.getItem('headings') !== 'sans') document.documentElement.classList.add('serif-headings');
       // the band colour (b): midnight blue by default, or sepia or black
-      var band = localStorage.getItem('bandColour') || 'midnight';
-      if (band === 'midnight' || band === 'black') document.documentElement.classList.add('band-' + band);
+      var band = localStorage.getItem('bandColour') || 'crimson';
+      if (band === 'crimson' || band === 'midnight' || band === 'black') document.documentElement.classList.add('band-' + band);
     } catch (e) {}
   </script>
   <title>The Capitalist World-System Self-Destruction Hypothesis — World-System Dynamics</title>
@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="../../assets/site.css?v=b200be51" rel="stylesheet">
+  <link href="../../assets/site.css?v=b0fd2b1a" rel="stylesheet">
   <style>
     /* the top: the title and intro, in the page's own colours */
     .dg-top {
@@ -58,11 +58,12 @@
 
     /* no band here: the corner controls in the page's own colours, not the
        light ones the site gives them over a dark band */
+    html.band-crimson:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band),
     html.band-midnight:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band),
     html.band-black:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band) {
       --canvas-ink: #000000;
       --muted: #8c8c8c;
-      --link-blue: #1a3a9c;
+      --link-blue: #dc143c;
       --track-tint: rgba(0, 0, 0, 0.08);
       --selection-bg: rgba(186, 220, 240, 0.45);
     }
@@ -442,7 +443,7 @@
       past();
     })();
   </script>
-  <script src="../../assets/site.js?v=e574f07a" data-base="../../"></script>
+  <script src="../../assets/site.js?v=9614007d" data-base="../../"></script>
   <script src="../../assets/tools.js?v=63f7a15c" data-search-scope=".dg-diagram" data-hide-until=".dg-top"></script>
 </body>
 </html>

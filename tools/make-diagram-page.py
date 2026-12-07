@@ -34,11 +34,12 @@ STYLE = '''  <style>
 
     /* no band here: the corner controls in the page's own colours, not the
        light ones the site gives them over a dark band */
+    html.band-crimson:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band),
     html.band-midnight:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band),
     html.band-black:not([data-theme]) :is(.back-arrow, .theme-toggle, .top-nav, .over-band) {
       --canvas-ink: #000000;
       --muted: #8c8c8c;
-      --link-blue: #1a3a9c;
+      --link-blue: #dc143c;
       --track-tint: rgba(0, 0, 0, 0.08);
       --selection-bg: rgba(186, 220, 240, 0.45);
     }

@@ -73,17 +73,18 @@ html[data-theme="midnight"] {
   --selection-bg: rgba(180, 205, 235, 0.35);
 }
 
+/* the dark theme takes the crimson too: light crimson links, and
+   crimson bands and footers */
 html[data-theme="dark"] {
-  --link-blue: #8ab4f8;
+  --link-blue: #ffb3bf;
   --canvas-bg: #000000;
   --canvas-ink: #ffffff;
   --muted: #8c8c8c;
   --track-tint: rgba(255, 255, 255, 0.15);
-  /* the bands midnight blue, as on the white theme by default */
-  --band-bg: #0d1330;
-  --inverse-bg: #0d1330;
+  --band-bg: #a50e2d;
+  --inverse-bg: #a50e2d;
   --inverse-ink: #fbf6ec;
-  --selection-bg: rgba(180, 205, 235, 0.35);
+  --selection-bg: rgba(255, 138, 156, 0.35);
 }
 
 * {
@@ -93,6 +94,21 @@ html[data-theme="dark"] {
 ::selection {
   background: var(--selection-bg);
   color: var(--canvas-ink);
+}
+
+/* selecting text on a band: a white highlight, with the band's own text
+   colour. Written out rather than taken from --selection-bg, since browsers
+   read the variables in ::selection from the page root, not the band. Not on
+   pages without a band, nor on the light sepia band, where white would vanish. */
+:is(html.band-crimson:not([data-theme]), html[data-theme="dark"]) :is(#overview, .in-band) ::selection,
+:is(html.band-crimson:not([data-theme]), html[data-theme="dark"]) :is(#overview, .in-band)::selection {
+  background: rgba(255, 255, 255, 0.55);
+  color: #000000;
+}
+:is(html.band-midnight, html.band-black):not([data-theme]) :is(#overview, .in-band) ::selection,
+:is(html.band-midnight, html.band-black):not([data-theme]) :is(#overview, .in-band)::selection {
+  background: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
 }
 
 html {
@@ -471,6 +487,15 @@ body.past-start .progress-ring {
 
 /* b on the article (white theme) also sets these footers and the top
    sections of the other pages */
+html.band-crimson:not([data-theme]) {
+  /* with the crimson band, links and highlights are crimson site-wide */
+  --link-blue: #dc143c;
+  --selection-bg: rgba(220, 20, 60, 0.18);
+  --inverse-bg: #a50e2d;
+  --inverse-ink: #fbf6ec;
+  --band-bg: #a50e2d;
+}
+
 html.band-midnight:not([data-theme]) {
   --inverse-bg: #0d1330;
   --inverse-ink: #fbf6ec;
@@ -485,6 +510,7 @@ html.band-black:not([data-theme]) {
 
 /* on a dark band: light text, and the corner controls over it (the site name
    and other fixed controls take .over-band while they sit over it) */
+html.band-crimson:not([data-theme]) :is(.on-band, .back-arrow, .theme-toggle, .top-nav, .over-band),
 html.band-midnight:not([data-theme]) :is(.on-band, .back-arrow, .theme-toggle, .top-nav, .over-band),
 html.band-black:not([data-theme]) :is(.on-band, .back-arrow, .theme-toggle, .top-nav, .over-band) {
   --canvas-ink: var(--inverse-ink);
@@ -498,6 +524,13 @@ html.band-black:not([data-theme]) :is(.on-band, .back-arrow, .theme-toggle, .top
   --muted: #8c8c8c;
 }
 
+html.band-crimson:not([data-theme]) :is(.on-band, .back-arrow, .theme-toggle, .top-nav, .over-band) {
+  --muted: #e8a5b0;
+  --link-blue: #ffb3bf;
+  --selection-bg: rgba(255, 138, 156, 0.35);
+}
+
+html.band-crimson:not([data-theme]) .on-band,
 html.band-midnight:not([data-theme]) .on-band,
 html.band-black:not([data-theme]) .on-band {
   color: var(--canvas-ink);
