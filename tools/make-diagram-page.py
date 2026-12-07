@@ -375,7 +375,7 @@ def menu(current, up):
 
 
 def frame(shell, depth, title, desc, url, main_html, scope):
-    page = shell
+    page = shell.replace('  <meta name="robots" content="noindex">\n', '')
     page = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + html.escape(desc), page, count=1)
     page = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + html.escape(desc), page, count=1)
     page = page.replace('<title>Overviews — ', '<title>%s — ' % html.escape(title)).replace('content="Overviews — ', 'content="%s — ' % html.escape(title))

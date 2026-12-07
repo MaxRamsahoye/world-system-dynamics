@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <meta name="description" content="Each section of The Capitalist Self-Destruction Hypothesis in brief.">
   <link id="favicon-ico" rel="icon" href="../favicon/favicon-light.ico?v=w" sizes="any">
   <link id="favicon-32" rel="icon" type="image/png" sizes="32x32" href="../favicon/favicon-32-light.png?v=w">
@@ -74,6 +75,13 @@
       margin-bottom: 0;
     }
 
+    /* the title, intro and contents in one column, centred in the window
+       (the page's text column), all aligned on its left edge */
+    .ov-top.wide-top {
+      width: auto;
+      margin-left: 0;
+    }
+
     @media (max-width: 600px) {
       .ov-top::before {
         top: -140px;
@@ -112,11 +120,10 @@
 
     /* the article's contents, numbered as in its menu, each item leading
        to its section's overview below; sections still to come greyed out */
-    /* the contents sit centred in the top section, left-aligned within */
+    /* the contents beneath the title and intro, on the same left edge */
     .ov-toc {
-      width: fit-content;
       max-width: 100%;
-      margin: 0 auto;
+      margin: 0;
     }
 
     .ov-contents-label {
@@ -315,7 +322,6 @@
       <p class="sitemap-heading"><a href="../list/">All Pages</a></p>
       <ol>
         <li><a href="../">Article</a></li>
-        <li><a href="../overviews/">Overviews</a></li>
         <li><a href="../diagram/">Diagrams</a></li>
         <li><a class="footer-contact" href="mailto:maxjosephholly@outlook.com" data-email="maxjosephholly@outlook.com">Contact</a></li>
       </ol>
@@ -412,6 +418,6 @@
   <a class="site-title" href="../">World-System<br>Dynamics</a>
 
   <script src="../assets/site.js?v=9614007d" data-base="../"></script>
-  <script src="../assets/tools.js?v=63f7a15c" data-search-scope=".ov-sections" data-hide-until=".ov-top"></script>
+  <script src="../assets/tools.js?v=90fcfecf" data-search-scope=".ov-sections" data-hide-until=".ov-top"></script>
 </body>
 </html>

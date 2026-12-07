@@ -92,7 +92,7 @@
 
   (function () {
     var base = new URL('../', script.src);
-    var pages = [['Article', ''], ['Overviews', 'overviews/'], ['Diagrams', 'diagram/']];
+    var pages = [['Article', ''], ['Diagrams', 'diagram/']];  // (Overviews hidden for now: still at overviews/)
     var nav = document.createElement('nav');
     nav.className = 'top-nav';
     nav.setAttribute('aria-label', 'Pages');
