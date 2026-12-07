@@ -1808,6 +1808,19 @@
       }
     }
 
+    /* its number comes at the end of a long quotation: set it higher, beside
+       the quotation, so the note after it has room to sit by its own number */
+    @media (min-width: 1181px) {
+      .article-body .block-quote .sidenote {
+        margin-top: -190px;
+      }
+
+      /* and the note in the paragraph after it, at the top of that paragraph */
+      .article-body .block-quote + p .sidenote {
+        margin-top: -52px;
+      }
+    }
+
     @media (max-width: 1180px) {
       .article-body .block-quote .sidenote {
         margin-right: 0;
