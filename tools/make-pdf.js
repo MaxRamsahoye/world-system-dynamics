@@ -85,10 +85,23 @@ const CSS = `
   .live-sub li::before { content: '\\25CB\\00a0\\00a0'; font-size: 0.75em; vertical-align: 0.1em; }
   #contents .live-list:not(.live-sub) { font-family: 'IBM Plex Sans', sans-serif; font-size: 10.5pt; }
   #contents .live-sub { font-size: 9pt; }
-  /* the diagrams across the text column, each kept on one page */
-  .article-figure { margin: 18pt 0; break-inside: avoid; }
-  /* drawn by assets/diagrams.js, set a little small to fit the column */
-  .article-figure .wsd { zoom: 0.7; }
+  /* each diagram on a page of its own, black edge to edge, the diagram in
+     its dark theme (as in the article, where they are dark by default),
+     centred on the page */
+  @page diagram { margin: 0; background: #000; @bottom-left { content: none; } @bottom-right { content: none; } }
+  .article-figure {
+    page: diagram; break-before: page; break-after: page; break-inside: avoid;
+    box-sizing: border-box; min-height: 296.5mm; margin: 0; padding: 20mm 18mm;
+    display: flex; flex-direction: column; justify-content: center;
+    background: #000; color: #fff;
+    --canvas-bg: #000; --canvas-ink: #fff;
+  }
+  /* drawn by assets/diagrams.js, set a little small to fit the page */
+  .article-figure .wsd { zoom: 0.78; }
+  /* the paragraphs set with a diagram (Four Worlds), in its type */
+  .article-figure .diagram-text { margin-top: 14pt; font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 9.5pt; line-height: 1.45; color: rgba(255, 255, 255, 0.82); }
+  .article-figure .diagram-text p { margin: 0 0 7pt; }
+  .article-figure .world-a { color: #e8604d; } .article-figure .world-bc { color: #e9ac3f; } .article-figure .world-d { color: #55b877; }
   .article-figure .diagram-more { display: none; }
   .block-quote { margin: 12pt 0 12pt 1.2em; padding-left: 0.9em; border-left: 0.75pt solid #999; }
   .block-quote p { font-size: 0.9em; line-height: 1.35; }
@@ -126,8 +139,9 @@ const CSS = `
     // the diagrams without their links to their pages (they are drawn again
     // in the PDF's page, by their own script)
     body.querySelectorAll('.diagram-more, .see-diagram, [data-wordcount]').forEach((n) => n.remove());
-    // (the diagrams as drawn, in print's own colours, not their themes)
+    // the diagrams in their dark theme, on black pages of their own
     body.querySelectorAll('[data-theme]').forEach((n) => n.removeAttribute('data-theme'));
+    body.querySelectorAll('.article-figure').forEach((n) => n.setAttribute('data-theme', 'dark'));
     // headings lose their self-links, keeping their text
     body.querySelectorAll('.heading-link').forEach((a) => a.replaceWith(...a.childNodes));
     const sections = Array.from(body.children);
