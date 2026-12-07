@@ -233,7 +233,7 @@
       font-style: normal;
     }
 
-    html.serif-headings .article-body :is(#overview, .in-band) h2 {
+    html.serif-headings .article-body :is(#introduction, .in-band) h2 {
       font-size: 1.25em;
     }
 
@@ -248,7 +248,7 @@
       color: var(--link-blue);
     }
 
-    html.colour :is(#overview, .in-band) a[href^="http"],
+    html.colour :is(#introduction, .in-band) a[href^="http"],
     html.colour .site-footer a[href^="http"] {
       color: var(--inverse-link);
     }
@@ -814,7 +814,7 @@
 
     .progress-ring {
       position: fixed;
-      /* the top left corner while reading, the site's name in the right */
+      /* the top left corner while reading, the site's name to its right */
       top: 31px;
       left: calc(var(--frame-margin) + 40px);
       width: 28px;
@@ -856,12 +856,13 @@
       }
     }
 
-    /* the site's name in the top right corner while reading, shown and
-       hidden with the progress ring; it takes you back to the top */
+    /* the site's name in the top left corner while reading, to the right of
+       the progress ring and shown and hidden with it; it takes you back to
+       the top */
     .corner-title {
       position: fixed;
       top: 24px;
-      right: calc(var(--frame-margin) + 40px);
+      left: calc(var(--frame-margin) + 40px + 28px + 16px);
       z-index: 40;
       font-family: 'IBM Plex Sans', sans-serif;
       font-size: 18px;
@@ -869,7 +870,7 @@
       line-height: 1.15;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      text-align: right;
+      text-align: left;
       white-space: nowrap;
       color: var(--canvas-ink);
       text-decoration: none;
@@ -891,7 +892,7 @@
     @media (max-width: 600px) {
       .corner-title {
         top: 18px;
-        right: 24px;
+        left: calc(24px + 28px + 12px);
         font-size: 15px;
       }
     }
@@ -1010,9 +1011,30 @@
       line-height: 1.35;
     }
 
+    /* the number in the ink, its full stop in red: the full stop is the
+       item's ::after, set between the number and the title */
+    .toc li {
+      display: flex;
+      --toc-dot: #dc143c;
+    }
+
+    html[data-theme="dark"] .toc li {
+      --toc-dot: #ff4d6a;
+    }
+
     .toc li::before {
-      content: counter(toc-counter) '. ';
+      content: counter(toc-counter);
       color: var(--canvas-accent);
+    }
+
+    .toc li::after {
+      content: '.\00a0';
+      order: 1;
+      color: var(--toc-dot);
+    }
+
+    .toc li > * {
+      order: 2;
     }
 
     .toc a {
@@ -1212,13 +1234,18 @@
     }
 
     /* headings link to themselves; menu and heading links land with room above */
-    .article-body section:not(#overview),
+    .article-body section:not(#introduction),
     .article-body h3[id] {
       scroll-margin-top: 72px;
     }
 
+    /* the Introduction lands on its dividing line, at the top of the window */
+    .article-body #introduction {
+      scroll-margin-top: -40px;
+    }
+
     /* the Overview heading in solid ink, rendered crisply */
-    :is(#overview, .in-band) h2 {
+    :is(#introduction, .in-band) h2 {
       color: var(--canvas-ink);
       -webkit-font-smoothing: auto;
     }
@@ -1245,7 +1272,7 @@
     }
 
     /* a full-width grey band behind the Overview; text stays in the column */
-    #overview {
+    #introduction {
       position: relative;
       z-index: 0;
       padding: 56px 0 128px;
@@ -1257,11 +1284,11 @@
     }
 
     /* flex children don't collapse margins, so space paragraphs one way only */
-    #overview > p {
+    #introduction > p {
       margin: 0 0 15px;
     }
 
-    :is(#overview, .in-band)::before {
+    :is(#introduction, .in-band)::before {
       content: '';
       position: absolute;
       top: 0;
@@ -1274,7 +1301,7 @@
     }
 
     /* h: the Overview in the page's own colours instead of a shaded band */
-    html.overview-lines :is(#overview, .in-band) {
+    html.overview-lines :is(#introduction, .in-band) {
       --canvas-bg: var(--frame-bg);
       --canvas-ink: var(--frame-ink);
       --canvas-accent: var(--frame-ink);
@@ -1282,8 +1309,8 @@
     }
 
     /* no band: dividing lines above and below, across the text column */
-    html.overview-lines #overview::before,
-    html.overview-lines #overview::after {
+    html.overview-lines #introduction::before,
+    html.overview-lines #introduction::after {
       content: '';
       position: absolute;
       top: 0;
@@ -1296,28 +1323,28 @@
       z-index: 0;
     }
 
-    html.overview-lines #overview::after {
+    html.overview-lines #introduction::after {
       top: auto;
       bottom: 0;
     }
 
-    html.colour.overview-lines :is(#overview, .in-band) a[href^="http"] {
+    html.colour.overview-lines :is(#introduction, .in-band) a[href^="http"] {
       color: var(--link-blue);
     }
 
     /* inverse: swap text and background colours for everything in the Overview */
-    :is(#overview, .in-band) {
+    :is(#introduction, .in-band) {
       --canvas-bg: var(--inverse-bg);
       --canvas-ink: var(--inverse-ink);
       --canvas-accent: var(--inverse-ink);
       color: var(--canvas-ink);
     }
 
-    #overview > :last-child {
+    #introduction > :last-child {
       margin-bottom: 0;
     }
 
-    .article-body #overview + section {
+    .article-body #introduction + section {
       margin-top: 104px;
     }
 
@@ -1330,7 +1357,7 @@
       padding: 0 0 104px;
     }
 
-    .article-body #overview + section.in-band {
+    .article-body #introduction + section.in-band {
       margin-top: 0;
     }
 
@@ -1366,7 +1393,7 @@
       --inverse-bg-alt: color-mix(in srgb, var(--inverse-bg) 90%, var(--inverse-ink));
     }
 
-    :is(#overview, .in-band).band-alt {
+    :is(#introduction, .in-band).band-alt {
       --canvas-bg: var(--inverse-bg-alt);
       padding-top: 96px;
     }
@@ -1375,13 +1402,13 @@
       padding-top: 96px;
     }
 
-    html.overview-lines :is(#overview, .in-band).band-alt {
+    html.overview-lines :is(#introduction, .in-band).band-alt {
       --canvas-bg: var(--frame-bg);
     }
 
     /* without the band (h), one rule above the Overview and one below the
        last section in it */
-    html.overview-lines #overview:has(+ section.in-band)::after,
+    html.overview-lines #introduction:has(+ section.in-band)::after,
     html.overview-lines section.in-band::before,
     html.overview-lines section.in-band:has(+ section.in-band)::after {
       content: none;
@@ -1416,7 +1443,7 @@
       display: none;
     }
 
-    html.design-2 #overview {
+    html.design-2 #introduction {
       min-height: 0;
       /* the band (h) spans exactly where the dividing lines sit */
       padding: 72px 0;
@@ -1426,18 +1453,18 @@
       transition: opacity 0.4s ease;
     }
 
-    html.design-2 body.overview-kept :is(#overview, .article-header .next-screen) {
+    html.design-2 body.overview-kept :is(#introduction, .article-header .next-screen) {
       transition: none !important;
     }
 
-    html.design-2 body.overview-shown #overview {
+    html.design-2 body.overview-shown #introduction {
       opacity: 1;
       pointer-events: auto;
       transition: opacity 0.3s ease 0.2s;
     }
 
     @media (max-width: 600px) {
-      #overview {
+      #introduction {
         padding: 40px 0 104px;
       }
 
@@ -1652,7 +1679,7 @@
 
     /* the Introduction in the page's own colours, set as ordinary blocks (a
        flex column would hold each sidenote inside its paragraph) */
-    .article-body #overview {
+    .article-body #introduction {
       --canvas-bg: var(--frame-bg);
       --canvas-ink: var(--frame-ink);
       --canvas-accent: var(--frame-ink);
@@ -1670,8 +1697,8 @@
       to { background-position: 155% 0; }
     }
 
-    .article-body #overview::before,
-    .article-body #overview::after {
+    .article-body #introduction::before,
+    .article-body #introduction::after {
       content: '';
       display: block;
       position: absolute;
@@ -1686,16 +1713,16 @@
       z-index: 1;
     }
 
-    html.design-2 .article-body #overview {
+    html.design-2 .article-body #introduction {
       padding-top: 112px;
     }
 
-    .article-body #overview::before {
+    .article-body #introduction::before {
       height: 1px;
       background: color-mix(in srgb, var(--canvas-ink) 18%, transparent);
     }
 
-    .article-body #overview::after {
+    .article-body #introduction::after {
       top: 39.5px;
       height: 2px;
       background: linear-gradient(90deg, transparent, var(--link-blue) 50%, transparent) no-repeat;
@@ -1706,12 +1733,12 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .article-body #overview::after {
+      .article-body #introduction::after {
         content: none;
       }
     }
 
-    #overview > h3:first-of-type {
+    #introduction > h3:first-of-type {
       margin-top: 40px;
     }
 
@@ -1728,7 +1755,7 @@
     /* the note marks and labels in the band's ink, as its text */
     /* the Introduction is no longer on a band: its links in the page's
        crimson, not the pale one for a dark band (which its Chapter keeps) */
-    html.colour .article-body #overview a[href^="http"]:not(.chapter-band a) {
+    html.colour .article-body #introduction a[href^="http"]:not(.chapter-band a) {
       color: var(--link-blue);
     }
 
@@ -1990,7 +2017,7 @@
     }
 
     /* the Overview's keywords, set apart below its last paragraph */
-    #overview .overview-keywords {
+    #introduction .overview-keywords {
       margin-top: 40px;
       font-family: 'IBM Plex Sans', sans-serif;
       font-size: 16px;
@@ -2749,7 +2776,7 @@
       // the canvas: from the end of the last band at the top to the footer
       function range() {
         var footer = document.querySelector('.site-footer');
-        var bands = document.querySelectorAll('.article-header, #overview, .in-band'), top = 0;
+        var bands = document.querySelectorAll('.article-header, #introduction, .in-band'), top = 0;
         Array.prototype.forEach.call(bands, function (b) { top = Math.max(top, b.getBoundingClientRect().bottom + window.scrollY); });
         var bottom = footer ? footer.getBoundingClientRect().top + window.scrollY : document.documentElement.scrollHeight;
         // empty as the canvas's top reaches the top of the window, full as
@@ -2801,7 +2828,7 @@
             <p class="article-author"><a class="author-link" href="https://maxramsahoye.github.io/max/" target="_blank" rel="noopener">Max Ramsahoye</a></p>
             <h1 class="article-title"><a class="heading-link title-top" href="#"><span class="title-line">The Capitalist</span> <span class="title-line">Self-Destruction Hypothesis:</span> <span class="title-line title-wrap">Existential AI Risk as Generated by Capitalist World-System Dynamics</span></a></h1>
             <p class="article-subtitle">A critical sociological solution to the Fermi Paradox drawing on world-systems theory, critical political economy and science &amp; technology studies.</p>
-            <button class="next-screen" type="button" data-target="overview" aria-label="Continue to the overview">
+            <button class="next-screen" type="button" data-target="introduction" aria-label="Continue to the introduction">
               <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round">
                 <polygon points="14,19.469 21.031,8.531 14,11.813 6.969,8.531"/>
               </svg>
@@ -2809,14 +2836,14 @@
           </div>
 
           <div class="article-body">
-            <section id="overview">
+            <section id="introduction">
               <button class="next-screen next-screen-overview" type="button" data-target="world-system" aria-label="Continue to the next section">
                 <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round">
                 <polygon points="14,19.469 21.031,8.531 14,11.813 6.969,8.531"/>
               </svg>
               </button>
 
-              <h2><a class="heading-link" href="#overview">Introduction</a></h2>
+              <h2><a class="heading-link" href="#introduction">Introduction</a></h2>
 
               <h3 id="the-fermi-paradox"><a class="heading-link" href="#the-fermi-paradox">The Fermi Paradox</a></h3>
 
@@ -2851,7 +2878,7 @@
               <p>Beyond Moore’s diagnosis of global climate catastrophe as capitalogenic, we might also consider other existential risks and even existential risk as class as capitalogenic, that is to say, generated by the dynamics of the <em>capitalist world-system</em>.<a class="sidenote-ref" id="ref-5" href="#note-5" aria-label="Note 5"></a><span class="sidenote" id="note-5" role="note"><a class="sidenote-label" href="#ref-5" aria-label="Back to note 5 in the text"></a>This can be captured in a modified version of Jameson’s phrase: it is easier to imagine the end of capitalism from the end of the world than it is to imagine the end of capitalism from the transition to post-capitalism.</span></p>
 
               <div class="in-band chapter-band">
-              <h3 id="article-overview"><a class="heading-link" href="#article-overview">Overview</a></h3>
+              <h3 id="overview"><a class="heading-link" href="#overview">Overview</a></h3>
 
               <p>In this research article, I contend that actually-existing existential risk from the development of artificial superintelligence (ASI) is <em>capitalogenic</em> and <em>statogenic</em>:<a class="sidenote-ref" id="ref-6" href="#note-6" aria-label="Note 6"></a><span class="sidenote" id="note-6" role="note"><a class="sidenote-label" href="#ref-6" aria-label="Back to note 6 in the text"></a>A techno-determinist variation of this has already been written about: <a href="https://arxiv.org/abs/2405.00042" target="_blank" rel="noopener">Is Artificial Intelligence the great filter that makes advanced technical civilisations rare in the universe?</a> (2024)</span> produced from market competition between Big Tech corporations for monopoly over a future automated economy and the global (military-economic) race between superpowers for geopolitical hegemony.</p>
 
@@ -3158,7 +3185,7 @@
       // the last section in the Overview's band: the Overview itself, or the
       // last of the sections that follow it there
       function bandEnd() {
-        var e = document.getElementById('overview');
+        var e = document.getElementById('introduction');
         while (e && e.nextElementSibling && e.nextElementSibling.classList.contains('in-band')) e = e.nextElementSibling;
         return e;
       }
@@ -3580,7 +3607,7 @@
       // screen where it is in design 1
       var firstHeader = document.querySelector('.article-header');
       var firstArrow = firstHeader.querySelector('.next-screen');
-      var overviewEl = document.getElementById('overview');
+      var overviewEl = document.getElementById('introduction');
       function placeOverview() {
         overviewEl.style.marginTop = '';
         if (!isDesign2()) return;
@@ -3597,14 +3624,14 @@
       placeOverview();
 
       function goTo(btn) {
-        if (btn.dataset.target === 'overview' && isDesign2()) {
+        if (btn.dataset.target === 'introduction' && isDesign2()) {
           // fade the Overview in and move down to the top of its band
           showOverview();
           animateScrollTo(overviewEl.getBoundingClientRect().top + window.scrollY, 900);
           return;
         }
         var target = document.getElementById(btn.dataset.target);
-        var offset = btn.dataset.target === 'overview' ? 0 : 72;
+        var offset = btn.dataset.target === 'introduction' ? 0 : 72;
         animateScrollTo(target.getBoundingClientRect().top + window.scrollY - offset, 900);
       }
 
@@ -4095,6 +4122,6 @@
     })();
   </script>
   <script src="assets/diagrams.js?v=077447ed"></script>
-  <script src="assets/tools.js?v=90fcfecf" data-search-scope=".article-body, .endnotes" data-search-exclude="#overview" data-hide-until="#overview"></script>
+  <script src="assets/tools.js?v=90fcfecf" data-search-scope=".article-body, .endnotes" data-search-exclude="#introduction" data-hide-until="#introduction"></script>
 </body>
 </html>

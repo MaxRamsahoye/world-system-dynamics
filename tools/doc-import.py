@@ -61,7 +61,7 @@ LINK_ONLY = {'hypothesis-chain'}
 FIGURE_TEXT = {'four-worlds': 2}
 
 # the subsections of the Introduction set on a band of colour
-BANDED = {'article-overview'}
+BANDED = {'overview'}
 
 # the subtitle, the site's own (the Doc's subtitle joins the title)
 SUBTITLE = ('A critical sociological solution to the Fermi Paradox drawing on world-systems theory, '
@@ -199,9 +199,9 @@ def main(path):
     title = subtitle = None
     sections = []          # {id, title, items: [(kind, value)]}
     used = set()
-    intro = {'id': 'overview', 'title': 'Introduction', 'items': []}
+    intro = {'id': 'introduction', 'title': 'Introduction', 'items': []}
     sections.append(intro)
-    used.add('overview')
+    used.add('introduction')
     seen_h1 = False
     note_order = []
 
@@ -220,8 +220,8 @@ def main(path):
     for b in blocks:
         t, h = b['t'], tidy(b['h'])
         # the doc speaks of a chapter: on the site it is a research article,
-        # and its heading is the Overview (#article-overview: the Introduction
-        # is already #overview)
+        # and its heading is the Overview (#overview; the Introduction is
+        # #introduction)
         if h == 'Chapter':
             h = 'Overview'
         h = h.replace('In this chapter,', 'In this research article,')
@@ -247,8 +247,6 @@ def main(path):
             level = {'h2': 3, 'h3': 4, 'h4': 5}[t]
             # addressed by the words before a colon, without a number
             short = re.sub(r'^\d+\.\s*', '', txt.split(':')[0])
-            if txt == 'Overview':
-                short = 'article-overview'
             sections[-1]['items'].append(('h', (level, uid(short), txt)))
             continue
         kind = 'p'
@@ -282,7 +280,7 @@ def main(path):
     for i, s in enumerate(sections):
         nxt = sections[i + 1]['id'] if i + 1 < len(sections) else None
         out.append('            <section id="%s">' % s['id'])
-        if s['id'] == 'overview' and nxt:
+        if s['id'] == 'introduction' and nxt:
             out.append(I + '<button class="next-screen next-screen-overview" type="button" data-target="%s" aria-label="Continue to the next section">' % nxt)
             out.append('                ' + ARROW)
             out.append(I + '</button>')
