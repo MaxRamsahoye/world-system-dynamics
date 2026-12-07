@@ -282,6 +282,10 @@ def main(path):
 
         def close_band():
             if band[0]:
+                # the article's length at the foot of the band (counted by
+                # the page's script)
+                out.append('')
+                out.append(I + '  <p class="band-wordcount" data-wordcount></p>')
                 out.append(I + '</div>')
                 band[0] = False
         while j < len(items):

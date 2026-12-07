@@ -1489,12 +1489,30 @@
       padding: 72px 0 88px;
     }
 
+    /* the note marks and labels in the band's ink, as its text */
+    .article-body .chapter-band .sidenote-ref {
+      color: inherit;
+    }
+
     .article-body .chapter-band > h3 {
       margin-top: 0;
     }
 
     .article-body .chapter-band > p:last-child {
       margin-bottom: 0;
+    }
+
+    /* the article's length, at the foot of the Chapter's band */
+    .article-body .chapter-band .band-wordcount {
+      margin: 40px 0 0;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+      color: color-mix(in srgb, currentColor 70%, transparent);
+    }
+
+    .article-body .chapter-band .band-wordcount:empty {
+      display: none;
     }
 
     @media (max-width: 1180px) {
@@ -2536,6 +2554,8 @@
 
               <p>In doing so, I ultimately propose an alternative Great Filter and solution to the Fermi Paradox, the <em>Capitalist (AI) Self-Destruction Hypothesis (CSD)</em>: civilisations that fail to transition away from capitalist-style world-systems, consequently fail to control the technological development of AI resulting in existential catastrophe.</p>
 
+
+                <p class="band-wordcount" data-wordcount></p>
               </div>
               <figure class="article-figure diagram-figure" id="figure-typology-existential-risk">
                 <div class="wsd" data-diagram="typology-existential-risk" data-compact></div>
@@ -3688,6 +3708,25 @@
         }
         spawnRipple(x, y, getComputedStyle(e.target).color);
       });
+    })();
+  </script>
+  <script>
+    // the article's length at the foot of the Chapter's band: the words of
+    // its text, without the notes, the diagrams or the buttons (counted
+    // afresh each time, so it follows any change to the article)
+    window.articleWordCount = function (doc) {
+      var body = doc.querySelector('.article-body');
+      if (!body) return 0;
+      var c = body.cloneNode(true);
+      c.querySelectorAll('.sidenote, .sidenote-ref, .wsd, figcaption, button, [data-wordcount]').forEach(function (n) { n.remove(); });
+      var words = c.textContent.replace(/[\u2013\u2014]/g, ' ').match(/[A-Za-z0-9\u00C0-\u024F]+(?:['\u2019\-][A-Za-z0-9\u00C0-\u024F]+)*/g);
+      return words ? words.length : 0;
+    };
+    (function () {
+      var el = document.querySelector('[data-wordcount]');
+      if (!el) return;
+      var n = window.articleWordCount(document);
+      if (n) el.textContent = n.toLocaleString('en-GB') + ' words \u00b7 ' + Math.max(1, Math.round(n / 230)) + ' minute read';
     })();
   </script>
   <script src="assets/diagrams.js?v=00cb33f6"></script>

@@ -125,7 +125,7 @@ const CSS = `
     });
     // the diagrams without their links to their pages (they are drawn again
     // in the PDF's page, by their own script)
-    body.querySelectorAll('.diagram-more').forEach((n) => n.remove());
+    body.querySelectorAll('.diagram-more, [data-wordcount]').forEach((n) => n.remove());
     // headings lose their self-links, keeping their text
     body.querySelectorAll('.heading-link').forEach((a) => a.replaceWith(...a.childNodes));
     const sections = Array.from(body.children);
