@@ -345,7 +345,7 @@
 
   D['hypothesis-chain'] = {
     title: 'The Capitalist World-System Self-Destruction Hypothesis',
-    sub: '<em>Civilisations that develop AI within a capitalist world-system will, by default, trigger an existential catastrophe; unless they first transition to a post-capitalist world-government in which both the arms race and the market race are eliminated by design.</em>',
+    sub: '<em>Civilisations that develop AI within a capitalist world-system will, by default, trigger an existential catastrophe; unless they first transition to a post-capitalist world-system in which both the arms race and the market race are eliminated by design.</em>',
     foot: '↓&nbsp; Each step follows from the last; only a dual transition (post-nationalist and post-capitalist) breaks the chain',
     paras: ['The hypothesis proceeds in five steps. The capitalist world-system is composed of two subsystems, each of which generates its own race; coupled through great grower competition, they reinforce one another. Advanced AI affords a decisive advantage capable of bypassing the mechanisms that have historically balanced power, and because unilateral restraint is penalised at both levels, capabilities accelerate by default.',
       'The exit follows: a single transition leaves one race in place. Only a world-system without the institutional complexes that generate both races ({g:World D}) creates the conditions of possibility for a coordinated slowdown and, in turn, the avoidance of existential catastrophe.'],
