@@ -61,7 +61,7 @@ LINK_ONLY = {'hypothesis-chain'}
 FIGURE_TEXT = {'four-worlds': 2}
 
 # the subsections of the Introduction set on a band of colour
-BANDED = {'research-article'}
+BANDED = {'article-overview'}
 
 # the subtitle, the site's own (the Doc's subtitle joins the title)
 SUBTITLE = ('A critical sociological solution to the Fermi Paradox drawing on world-systems theory, '
@@ -219,9 +219,11 @@ def main(path):
 
     for b in blocks:
         t, h = b['t'], tidy(b['h'])
-        # the doc speaks of a chapter: on the site it is a research article
+        # the doc speaks of a chapter: on the site it is a research article,
+        # and its heading is the Overview (#article-overview: the Introduction
+        # is already #overview)
         if h == 'Chapter':
-            h = 'Research Article'
+            h = 'Overview'
         h = h.replace('In this chapter,', 'In this research article,')
         txt = text_of(h.replace('\x00', ' '))
         if t == 'p' and 'title' in b['cls']:
@@ -245,6 +247,8 @@ def main(path):
             level = {'h2': 3, 'h3': 4, 'h4': 5}[t]
             # addressed by the words before a colon, without a number
             short = re.sub(r'^\d+\.\s*', '', txt.split(':')[0])
+            if txt == 'Overview':
+                short = 'article-overview'
             sections[-1]['items'].append(('h', (level, uid(short), txt)))
             continue
         kind = 'p'
