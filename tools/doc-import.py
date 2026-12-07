@@ -65,7 +65,29 @@ BANDED = {'overview'}
 
 # notes the site sets elsewhere than the doc: the text before the note's
 # mark in the doc, and the text it goes after instead (in the same section)
-MOVE_NOTES = [('<em>statogenic</em>:', 'the Fermi Paradox,')]
+MOVE_NOTES = []
+
+# notes the site leaves out (by how they begin): their substance is in the
+# text instead (Precedent, below)
+DROP_NOTES = ['A techno-determinist variation']
+
+# a subsection the site adds after the Overview, in the same band: the
+# hypothesis's precedents (the first from a note of the doc's, dropped above)
+PRECEDENT = (
+    'The hypothesis has two precedents, each narrowing where the Great Filter lies. The first is a '
+    '<em>techno-determinist</em> variation of the <em>Technological Self-Destruction Hypothesis</em>: Garrett asks '
+    '<a href="https://arxiv.org/abs/2405.00042" target="_blank" rel="noopener">whether artificial intelligence is the '
+    'great filter that makes advanced technical civilisations rare in the universe</a> (2024), locating the filter in AI '
+    'itself. The second, closer to the argument here, is Sears’ '
+    '<a href="https://www.tandfonline.com/doi/full/10.1080/02604027.2020.1819116" target="_blank" rel="noopener">'
+    '<em>Anarchy, Technology, and the Self-Destruction Hypothesis</em></a> (2020), which locates it in the political '
+    'structure within which technology develops: the ‘anarchy-technology dilemma’ of an interstate system without an '
+    'overarching authority. This article extends both: the filter is neither AI alone nor anarchy alone, but the '
+    'capitalist world-system, in which the arms race between states is coupled to the market race between '
+    'corporations.')
+ADDED_AFTER = {'overview': [('h', (3, 'precedent', 'Precedent')), ('p', PRECEDENT)]}
+# headings that carry on the band before them rather than closing it
+BAND_KEEP = {'precedent'}
 
 # the subtitle, the site's own (the Doc's subtitle joins the title)
 SUBTITLE = ('A complex sociological solution to the <em>Fermi Paradox</em> drawing on <em>world-systems theory</em>, '
@@ -286,6 +308,28 @@ def main(path):
         else:
             sys.exit('Note not moved: no note after %r' % before)
 
+    # notes dropped
+    for start in DROP_NOTES:
+        keys = [k for k, v in notes.items() if re.sub(r'<[^>]+>', '', v).strip().startswith(start)]
+        if not keys:
+            sys.exit('Note not dropped: none begins %r' % start)
+        for sec in sections:
+            sec['items'] = [(k, v.replace('\x00NOTE%s\x00' % keys[0], '') if isinstance(v, str) else v) for k, v in sec['items']]
+
+    # subsections added: after the last item of the subsection named
+    for after, added in ADDED_AFTER.items():
+        for sec in sections:
+            items = sec['items']
+            at = next((i for i, (k, v) in enumerate(items) if k == 'h' and v[1] == after), None)
+            if at is None:
+                continue
+            end = next((i for i in range(at + 1, len(items)) if items[i][0] in ('h', 'fig')), len(items))
+            sec['items'] = items[:end] + added + items[end:]
+            used.add(added[0][1][1])
+            break
+        else:
+            sys.exit('Not added: no subsection %r' % after)
+
     # the footnote marks: a sidenote at each, numbered in order
     def notes_in(h):
         def rep(m):
@@ -330,7 +374,8 @@ def main(path):
             out.append('')
             if k == 'h':
                 level, sid, ht = v
-                close_band()
+                if sid not in BAND_KEEP:
+                    close_band()
                 if sid in BANDED:
                     # this subsection of the Introduction in the band's colour
                     out.append(I + '<div class="in-band chapter-band">')
@@ -405,7 +450,8 @@ def main(path):
                   lambda m: m.group(1) + SUBTITLE + m.group(2), site, count=1, flags=re.S)
     open(ARTICLE, 'w', encoding='utf-8').write(site)
     print('%d sections, %d notes: %s' % (len(sections), len(note_order), ', '.join(s['id'] for s in sections)))
-    missing = set(notes) - set(note_order)
+    dropped = {k for k, v in notes.items() if any(re.sub(r'<[^>]+>', '', v).strip().startswith(d) for d in DROP_NOTES)}
+    missing = set(notes) - set(note_order) - dropped
     if missing:
         print('Footnotes without a mark in the text:', ', '.join(sorted(missing, key=int)))
 
