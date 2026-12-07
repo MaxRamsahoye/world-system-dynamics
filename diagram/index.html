@@ -55,7 +55,7 @@
     .dg-top {
       position: relative;
       z-index: 0;
-      margin-bottom: 160px;
+      margin-bottom: 120px;
     }
 
     .dg-top::before {
@@ -72,6 +72,20 @@
 
     .dg-top .page-intro {
       margin-bottom: 0;
+    }
+
+    .dg-kicker {
+      margin: 0 0 14px;
+      font-family: var(--mono-caps);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dg-top .page-intro em {
+      font-style: italic;
     }
 
     /* the site name sits in the top-right corner */
@@ -101,20 +115,79 @@
       max-width: 1140px;
     }
 
-    /* the light diagrams in the light theme, the dark ones in the dark */
-    .fig-dark,
-    html[data-theme="dark"] .fig-light {
-      display: none;
+    /* the menu: All Diagrams, then each diagram, the page's own underlined.
+       Across the top on narrower windows; down the left, level with the
+       middle of the window, where there is room */
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 30px;
+      margin: 0 0 64px;
+      padding: 0;
+      list-style: none;
     }
 
-    html[data-theme="dark"] .fig-dark {
-      display: block;
+    .view-tabs a {
+      display: inline-block;
+      padding: 2px 0;
+      border-bottom: 1.5px solid transparent;
+      font-family: var(--mono-caps);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s ease, border-color 0.2s ease;
     }
 
-    /* the index: a card for each diagram */
+    .view-tabs a:hover {
+      color: var(--canvas-ink);
+    }
+
+    .view-tabs a[aria-current="page"] {
+      color: var(--canvas-ink);
+      border-bottom-color: currentColor;
+    }
+
+    @media (min-width: 1280px) {
+      .view-tabs {
+        position: fixed;
+        z-index: 5;
+        top: 50%;
+        left: 40px;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 22px;
+        margin: 0;
+        transform: translateY(-50%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+
+      /* shown once the band is passed (the band is the page's title) */
+      body.dg-past-top .view-tabs {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .page-main {
+        max-width: 1060px;
+      }
+
+      /* clear of the menu, where the window leaves too little room for it */
+      .dg-body {
+        box-sizing: border-box;
+        padding-left: max(0px, 250px - (100vw - 1060px) / 2);
+      }
+    }
+
+    /* the index: a card for each diagram, with the diagram in small */
     .dg-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 32px;
       margin: 0 0 160px;
       padding: 0;
@@ -136,21 +209,32 @@
     }
 
     .dg-thumb {
+      position: relative;
       display: block;
       aspect-ratio: 4 / 3;
       overflow: hidden;
       border-bottom: 1px solid color-mix(in srgb, var(--canvas-ink) 12%, transparent);
+      pointer-events: none;
     }
 
-    .dg-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #fff;
+    /* drawn at a full width, then scaled down to the card's */
+    .dg-thumb .wsd {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1000px;
+      padding: 44px 50px;
+      transform-origin: 0 0;
+      transform: scale(var(--dg-scale, 0.3));
     }
 
-    html[data-theme="dark"] .dg-thumb img {
-      background: #000;
+    .dg-thumb .wsd-body > * {
+      min-width: 0;
+    }
+
+    .dg-thumb .wsd-foot,
+    .dg-thumb .wsd-foot2 {
+      display: none;
     }
 
     .dg-card-text {
@@ -185,45 +269,68 @@
       color: var(--canvas-ink);
     }
 
-    /* each diagram whole */
-    .dg-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    /* a diagram's page: the diagram, then the way on */
+    .dg-diagram {
+      margin-bottom: 120px;
     }
 
-    .dg-item {
-      padding: 0 0 128px;
-      scroll-margin-top: 40px;
-    }
-
-    .dg-item img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 6px;
-    }
-
-    .dg-item-head {
+    .dg-pager {
       display: flex;
-      align-items: baseline;
       justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 20px;
-    }
-
-    .dg-item-head .dg-num {
-      margin: 0;
-    }
-
-    .dg-item-head a {
+      gap: 32px;
+      margin: 0 0 160px;
+      padding-top: 24px;
+      border-top: 1px solid color-mix(in srgb, var(--canvas-ink) 18%, transparent);
       font-family: Inter, sans-serif;
       font-size: 15px;
+    }
+
+    .dg-pager a {
+      display: block;
+      max-width: 45%;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .dg-pager a:hover .dg-pager-name {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .dg-pager .dg-next {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .dg-pager-dir {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--mono-caps);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dg-pager-name {
+      font-family: var(--serif);
+      font-size: 21px;
+      line-height: 1.25;
+    }
+
+    .dg-in-article {
+      margin: -80px 0 96px;
+      font-family: Inter, sans-serif;
+      font-size: 15px;
+    }
+
+    .dg-in-article a {
       color: var(--muted);
       text-decoration: none;
     }
 
-    .dg-item-head a:hover {
+    .dg-in-article a:hover {
       color: var(--canvas-ink);
       text-decoration: underline;
       text-underline-offset: 3px;
@@ -234,8 +341,13 @@
         grid-template-columns: 1fr;
         gap: 24px;
       }
+
+      .view-tabs {
+        gap: 12px 22px;
+      }
     }
   </style>
+  <link href="../assets/diagrams.css?v=4930dea6" rel="stylesheet">
 </head>
 <body>
   <a class="back-arrow" href="../" aria-label="Back to the article" data-direct>
@@ -248,104 +360,67 @@
   <main class="page-main">
     <div class="dg-top wide-top on-band">
     <h1 class="page-title"><a class="heading-link title-top" href="#">Diagrams</a></h1>
-    <p class="page-intro">Ten diagrams from <a class="plain-link" href="../"><em>The Capitalist Self-Destruction Hypothesis</em></a>: the source of existential risk relocated from humanity to the world-system, the races it runs, the four possible world-systems, and the hypothesis and its objections.</p>
+    <p class="page-intro">Ten diagrams from <a class="plain-link" href="../"><em>The Capitalist Self-Destruction Hypothesis</em></a>: the source of existential risk relocated from humanity to the world-system, the races it runs, the four possible world-systems, and the hypothesis and its objections. Each can be explored: point to any part to see what it connects to.</p>
     </div>
 
+    <div class="dg-body">
+    <nav aria-label="The diagrams"><ul class="view-tabs">
+      <li><a href="./" aria-current="page">All Diagrams</a></li>
+      <li><a href="typology-existential-risk/">Typology</a></li>
+      <li><a href="three-perspective-shifts/">Perspective-shifts</a></li>
+      <li><a href="anatomy-world-system/">Anatomy</a></li>
+      <li><a href="five-phases/">Five phases</a></li>
+      <li><a href="four-worlds/">Four worlds</a></li>
+      <li><a href="coupled-races/">Coupled races</a></li>
+      <li><a href="transition-risk/">Transition risk</a></li>
+      <li><a href="hypothesis-chain/">Hypothesis</a></li>
+      <li><a href="fermi-two-solutions/">Fermi Paradox</a></li>
+      <li><a href="objections-replies/">Objections</a></li>
+    </ul></nav>
+
     <ul class="dg-grid" aria-label="The diagrams">
-      <li class="dg-card"><a href="#typology-existential-risk">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/typology-existential-risk-fig.webp" width="1140" height="822" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/typology-existential-risk-fig-dark.webp" width="1140" height="822" loading="lazy" alt=""></span>
-        <span class="dg-card-text"><span class="dg-num">Diagram 1</span><span class="dg-name">A Typology of Existential Risk</span><span class="dg-sub">From anthropogenic to world-systemogenic: relocating the source of risk from humanity to the world-system</span></span>
+      <li class="dg-card"><a href="typology-existential-risk/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="typology-existential-risk" data-static data-compact data-headless></span></span>
+        <span class="dg-card-text"><span class="dg-num">Diagram 1</span><span class="dg-name">A Typology of Existential Risk</span><span class="dg-sub">From <em>anthropogenic</em> to <em>world-systemogenic</em>: relocating the source of risk from humanity to the world-system</span></span>
       </a></li>
-      <li class="dg-card"><a href="#three-perspective-shifts">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/three-perspective-shifts-fig.webp" width="1140" height="718" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/three-perspective-shifts-fig-dark.webp" width="1140" height="718" loading="lazy" alt=""></span>
+      <li class="dg-card"><a href="three-perspective-shifts/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="three-perspective-shifts" data-static data-compact data-headless></span></span>
         <span class="dg-card-text"><span class="dg-num">Diagram 2</span><span class="dg-name">Three Perspective-Shifts</span><span class="dg-sub">From the AI race as a contest between superpowers to the AI race as a dynamic of the world-system</span></span>
       </a></li>
-      <li class="dg-card"><a href="#anatomy-world-system">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/anatomy-world-system-fig.webp" width="1140" height="752" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/anatomy-world-system-fig-dark.webp" width="1140" height="752" loading="lazy" alt=""></span>
+      <li class="dg-card"><a href="anatomy-world-system/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="anatomy-world-system" data-static data-compact data-headless></span></span>
         <span class="dg-card-text"><span class="dg-num">Diagram 3</span><span class="dg-name">Anatomy of the Capitalist World-System</span><span class="dg-sub">Two interacting, multi-agent subsystems, each generating its own race</span></span>
       </a></li>
-      <li class="dg-card"><a href="#five-phases">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/five-phases-fig.webp" width="1140" height="986" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/five-phases-fig-dark.webp" width="1140" height="986" loading="lazy" alt=""></span>
+      <li class="dg-card"><a href="five-phases/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="five-phases" data-static data-compact data-headless></span></span>
         <span class="dg-card-text"><span class="dg-num">Diagram 4</span><span class="dg-name">Five Phases of the Capitalist World-System</span><span class="dg-sub">How competition, attractor states and control mechanisms are disrupted by advanced AI</span></span>
       </a></li>
-      <li class="dg-card"><a href="#four-worlds">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/four-worlds-fig.webp" width="1140" height="728" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/four-worlds-fig-dark.webp" width="1140" height="728" loading="lazy" alt=""></span>
-        <span class="dg-card-text"><span class="dg-num">Diagram 5</span><span class="dg-name">Four Possible World-Systems</span><span class="dg-sub">Eliminating the arms race and the market race as civilisational dynamics is a precondition for macrosecurity</span></span>
+      <li class="dg-card"><a href="four-worlds/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="four-worlds" data-static data-compact data-headless></span></span>
+        <span class="dg-card-text"><span class="dg-num">Diagram 5</span><span class="dg-name">Four Possible World-Systems</span><span class="dg-sub">Eliminating the arms race <em>and</em> the market race as civilisational dynamics is a precondition for macrosecurity</span></span>
       </a></li>
-      <li class="dg-card"><a href="#coupled-races">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/coupled-races-fig.webp" width="1140" height="898" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/coupled-races-fig-dark.webp" width="1140" height="898" loading="lazy" alt=""></span>
+      <li class="dg-card"><a href="coupled-races/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="coupled-races" data-static data-compact data-headless></span></span>
         <span class="dg-card-text"><span class="dg-num">Diagram 6</span><span class="dg-name">Coupled Races in World A</span><span class="dg-sub">Two reinforcing loops, each supplying the other’s justification</span></span>
       </a></li>
-      <li class="dg-card"><a href="#transition-risk">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/transition-risk-fig.webp" width="1140" height="848" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/transition-risk-fig-dark.webp" width="1140" height="848" loading="lazy" alt=""></span>
+      <li class="dg-card"><a href="transition-risk/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="transition-risk" data-static data-compact data-headless></span></span>
         <span class="dg-card-text"><span class="dg-num">Diagram 7</span><span class="dg-name">Transition Risk</span><span class="dg-sub">State risks exist during the tenure of each world-system; step risks exist during the transition periods</span></span>
       </a></li>
-      <li class="dg-card"><a href="#hypothesis-chain">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/hypothesis-chain-fig.webp" width="1140" height="1049" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/hypothesis-chain-fig-dark.webp" width="1140" height="1049" loading="lazy" alt=""></span>
-        <span class="dg-card-text"><span class="dg-num">Diagram 8</span><span class="dg-name">The Capitalist World-System Self-Destruction Hypothesis</span><span class="dg-sub">Civilisations that develop AI within a capitalist world-system will, by default, trigger an existential catastrophe; unless they first</span></span>
+      <li class="dg-card"><a href="hypothesis-chain/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="hypothesis-chain" data-static data-compact data-headless></span></span>
+        <span class="dg-card-text"><span class="dg-num">Diagram 8</span><span class="dg-name">The Capitalist World-System Self-Destruction Hypothesis</span><span class="dg-sub"><em>Civilisations that develop AI within a capitalist world-system will, by default, trigger an existential catastrophe; unless they first transition to a post-capitalist world-government in which both the arms race and the market race are eliminated by design.</em></span></span>
       </a></li>
-      <li class="dg-card"><a href="#fermi-two-solutions">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/fermi-two-solutions-fig.webp" width="1140" height="812" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/fermi-two-solutions-fig-dark.webp" width="1140" height="812" loading="lazy" alt=""></span>
-        <span class="dg-card-text"><span class="dg-num">Diagram 9</span><span class="dg-name">Two Solutions to the Fermi Paradox: Technology &amp; World-Systemic Self-Destruction</span><span class="dg-sub">Where the Great Filter lies: in technology itself, or in the world-system within which technology is developed</span></span>
+      <li class="dg-card"><a href="fermi-two-solutions/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="fermi-two-solutions" data-static data-compact data-headless></span></span>
+        <span class="dg-card-text"><span class="dg-num">Diagram 9</span><span class="dg-name">Two Solutions to the Fermi Paradox: Technology <span class="amp">&amp;</span> World-Systemic Self-Destruction</span><span class="dg-sub">Where the Great Filter lies: in technology itself, or in the world-system within which technology is developed</span></span>
       </a></li>
-      <li class="dg-card"><a href="#objections-replies">
-        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/objections-replies-fig.webp" width="1140" height="1117" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/objections-replies-fig-dark.webp" width="1140" height="1117" loading="lazy" alt=""></span>
+      <li class="dg-card"><a href="objections-replies/">
+        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="objections-replies" data-static data-compact data-headless></span></span>
         <span class="dg-card-text"><span class="dg-num">Diagram 10</span><span class="dg-name">Objections and Replies</span><span class="dg-sub">Three objections contest the cause or the exit; two propose alternative drivers, independent of political economy</span></span>
       </a></li>
     </ul>
-
-    <ol class="dg-list">
-      <li class="dg-item" id="typology-existential-risk">
-        <div class="dg-item-head"><p class="dg-num">Diagram 1</p><a href="../#figure-typology-existential-risk">In the article</a></div>
-        <img class="fig-light" src="../assets/diagrams/typology-existential-risk.webp" width="1140" height="1168" loading="lazy" alt="A Typology of Existential Risk: From anthropogenic to world-systemogenic: relocating the source of risk from humanity to the world-system">
-        <img class="fig-dark" src="../assets/diagrams/typology-existential-risk-dark.webp" width="1140" height="1168" loading="lazy" alt="A Typology of Existential Risk: From anthropogenic to world-systemogenic: relocating the source of risk from humanity to the world-system">
-      </li>
-      <li class="dg-item" id="three-perspective-shifts">
-        <div class="dg-item-head"><p class="dg-num">Diagram 2</p></div>
-        <img class="fig-light" src="../assets/diagrams/three-perspective-shifts.webp" width="1140" height="989" loading="lazy" alt="Three Perspective-Shifts: From the AI race as a contest between superpowers to the AI race as a dynamic of the world-system">
-        <img class="fig-dark" src="../assets/diagrams/three-perspective-shifts-dark.webp" width="1140" height="989" loading="lazy" alt="Three Perspective-Shifts: From the AI race as a contest between superpowers to the AI race as a dynamic of the world-system">
-      </li>
-      <li class="dg-item" id="anatomy-world-system">
-        <div class="dg-item-head"><p class="dg-num">Diagram 3</p></div>
-        <img class="fig-light" src="../assets/diagrams/anatomy-world-system.webp" width="1140" height="1065" loading="lazy" alt="Anatomy of the Capitalist World-System: Two interacting, multi-agent subsystems, each generating its own race">
-        <img class="fig-dark" src="../assets/diagrams/anatomy-world-system-dark.webp" width="1140" height="1065" loading="lazy" alt="Anatomy of the Capitalist World-System: Two interacting, multi-agent subsystems, each generating its own race">
-      </li>
-      <li class="dg-item" id="five-phases">
-        <div class="dg-item-head"><p class="dg-num">Diagram 4</p></div>
-        <img class="fig-light" src="../assets/diagrams/five-phases.webp" width="1140" height="1276" loading="lazy" alt="Five Phases of the Capitalist World-System: How competition, attractor states and control mechanisms are disrupted by advanced AI">
-        <img class="fig-dark" src="../assets/diagrams/five-phases-dark.webp" width="1140" height="1276" loading="lazy" alt="Five Phases of the Capitalist World-System: How competition, attractor states and control mechanisms are disrupted by advanced AI">
-      </li>
-      <li class="dg-item" id="four-worlds">
-        <div class="dg-item-head"><p class="dg-num">Diagram 5</p><a href="../#figure-four-worlds">In the article</a></div>
-        <img class="fig-light" src="../assets/diagrams/four-worlds.webp" width="1140" height="1215" loading="lazy" alt="Four Possible World-Systems: Eliminating the arms race and the market race as civilisational dynamics is a precondition for macrosecurity">
-        <img class="fig-dark" src="../assets/diagrams/four-worlds-dark.webp" width="1140" height="1215" loading="lazy" alt="Four Possible World-Systems: Eliminating the arms race and the market race as civilisational dynamics is a precondition for macrosecurity">
-      </li>
-      <li class="dg-item" id="coupled-races">
-        <div class="dg-item-head"><p class="dg-num">Diagram 6</p></div>
-        <img class="fig-light" src="../assets/diagrams/coupled-races.webp" width="1140" height="1160" loading="lazy" alt="Coupled Races in World A: Two reinforcing loops, each supplying the other’s justification">
-        <img class="fig-dark" src="../assets/diagrams/coupled-races-dark.webp" width="1140" height="1160" loading="lazy" alt="Coupled Races in World A: Two reinforcing loops, each supplying the other’s justification">
-      </li>
-      <li class="dg-item" id="transition-risk">
-        <div class="dg-item-head"><p class="dg-num">Diagram 7</p><a href="../#figure-transition-risk">In the article</a></div>
-        <img class="fig-light" src="../assets/diagrams/transition-risk.webp" width="1140" height="1218" loading="lazy" alt="Transition Risk: State risks exist during the tenure of each world-system; step risks exist during the transition periods">
-        <img class="fig-dark" src="../assets/diagrams/transition-risk-dark.webp" width="1140" height="1218" loading="lazy" alt="Transition Risk: State risks exist during the tenure of each world-system; step risks exist during the transition periods">
-      </li>
-      <li class="dg-item" id="hypothesis-chain">
-        <div class="dg-item-head"><p class="dg-num">Diagram 8</p><a href="../#figure-hypothesis-chain">In the article</a></div>
-        <img class="fig-light" src="../assets/diagrams/hypothesis-chain.webp" width="1140" height="1339" loading="lazy" alt="The Capitalist World-System Self-Destruction Hypothesis: Civilisations that develop AI within a capitalist world-system will, by default, trigger an existential catastrophe; unless they first">
-        <img class="fig-dark" src="../assets/diagrams/hypothesis-chain-dark.webp" width="1140" height="1339" loading="lazy" alt="The Capitalist World-System Self-Destruction Hypothesis: Civilisations that develop AI within a capitalist world-system will, by default, trigger an existential catastrophe; unless they first">
-      </li>
-      <li class="dg-item" id="fermi-two-solutions">
-        <div class="dg-item-head"><p class="dg-num">Diagram 9</p><a href="../#figure-fermi-two-solutions">In the article</a></div>
-        <img class="fig-light" src="../assets/diagrams/fermi-two-solutions.webp" width="1140" height="1056" loading="lazy" alt="Two Solutions to the Fermi Paradox: Technology &amp; World-Systemic Self-Destruction: Where the Great Filter lies: in technology itself, or in the world-system within which technology is developed">
-        <img class="fig-dark" src="../assets/diagrams/fermi-two-solutions-dark.webp" width="1140" height="1056" loading="lazy" alt="Two Solutions to the Fermi Paradox: Technology &amp; World-Systemic Self-Destruction: Where the Great Filter lies: in technology itself, or in the world-system within which technology is developed">
-      </li>
-      <li class="dg-item" id="objections-replies">
-        <div class="dg-item-head"><p class="dg-num">Diagram 10</p></div>
-        <img class="fig-light" src="../assets/diagrams/objections-replies.webp" width="1140" height="1351" loading="lazy" alt="Objections and Replies: Three objections contest the cause or the exit; two propose alternative drivers, independent of political economy">
-        <img class="fig-dark" src="../assets/diagrams/objections-replies-dark.webp" width="1140" height="1351" loading="lazy" alt="Objections and Replies: Three objections contest the cause or the exit; two propose alternative drivers, independent of political economy">
-      </li>
-    </ol>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -379,7 +454,31 @@
 
   <a class="site-title" href="../">World-System<br>Dynamics</a>
 
+  <script src="../assets/diagrams.js?v=00cb33f6"></script>
+  <script>
+    (function () {
+      function fit() {
+        document.querySelectorAll('.dg-thumb').forEach(function (t) {
+          var d = t.querySelector('.wsd');
+          if (!d) return;
+          var s = Math.min(t.clientWidth / 1000, t.clientHeight / Math.max(1, d.offsetHeight));
+          d.style.setProperty('--dg-scale', s.toFixed(4));
+          d.style.left = Math.max(0, (t.clientWidth - 1000 * s) / 2) + 'px';
+        });
+      }
+      var top = document.querySelector('.dg-top');
+      function past() {
+        document.body.classList.toggle('dg-past-top', !top || top.getBoundingClientRect().bottom + 96 < 140);
+      }
+      window.addEventListener('resize', fit);
+      window.addEventListener('scroll', past, { passive: true });
+      window.addEventListener('load', function () { fit(); past(); });
+      if (document.fonts) document.fonts.ready.then(fit);
+      fit();
+      past();
+    })();
+  </script>
   <script src="../assets/site.js?v=e574f07a" data-base="../"></script>
-  <script src="../assets/tools.js?v=c17b9d7a" data-search-scope=".dg-grid" data-hide-until=".dg-top"></script>
+  <script src="../assets/tools.js?v=63f7a15c" data-search-scope=".dg-grid" data-hide-until=".dg-top"></script>
 </body>
 </html>

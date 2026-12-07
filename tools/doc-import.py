@@ -9,7 +9,8 @@ article header, and every section of the article body. Everything else in
 index.html (styles, scripts, menus, footer) is left as it is.
 
 How the doc becomes the site:
-- the title is split at its colon: before it the title, after it the subtitle
+- the title is split at its colon: before it the title on two lines, after it
+  a third, wrapping; the subtitle is SUBTITLE
 - the sections before the first Heading 1 become the Introduction, the
   article's opening band, each of them a subsection of it
 - a Heading 1 starts a section, a Heading 2 a subsection, a Heading 3 a
@@ -50,6 +51,13 @@ IMAGES = {'image2.png': 'typology-existential-risk', 'image4.png': 'four-worlds'
 # the diagrams to place (None: where the doc has its image; otherwise after
 # the paragraph that begins with the words given)
 FIGURES = {name: None for name in IMAGES.values()}
+
+# the subsections of the Introduction set on a band of colour
+BANDED = {'chapter'}
+
+# the subtitle, the site's own (the Doc's subtitle joins the title)
+SUBTITLE = ('A critical sociological solution to the Fermi Paradox drawing on world-systems theory, '
+            'critical political economy and science &amp; technology studies.')
 
 # the diagrams' sizes and titles, for the figures' dimensions and alt text
 DIAGRAM_SVG = {
@@ -266,23 +274,31 @@ def main(path):
         toc = ' data-toc="%s"' % html.escape(s['toc']) if s.get('toc') else ''
         out.append(I + '<h2%s><a class="heading-link" href="#%s">%s</a></h2>' % (toc, s['id'], html.escape(s['title'], quote=False)))
         items, j = s['items'], 0
+        band = [False]
+
+        def close_band():
+            if band[0]:
+                out.append(I + '</div>')
+                band[0] = False
         while j < len(items):
             k, v = items[j]
             out.append('')
             if k == 'h':
                 level, sid, ht = v
+                close_band()
+                if sid in BANDED:
+                    # this subsection of the Introduction in the band's colour
+                    out.append(I + '<div class="in-band chapter-band">')
+                    band[0] = True
                 out.append(I + '<h%d id="%s"><a class="heading-link" href="#%s">%s</a></h%d>' % (level, sid, sid, html.escape(ht, quote=False), level))
             elif k == 'fig':
-                t1, t2 = diagram_info(v)
-                s_ = re.sub(r'base64,[^)]*\)', '', open(DIAGRAM_SVG.get(v, 'tools/diagrams/svg/%s.svg' % v), encoding='utf-8').read())
-                from PIL import Image
-                w, hgt = Image.open('assets/diagrams/%s-fig.webp' % v).size
-                alt = html.escape('%s: %s' % (t1, t2))
+                # the diagram itself, drawn by assets/diagrams.js, without
+                # its closing paragraphs; its own page has those
+                t1, _ = diagram_info(v)
+                close_band()
                 out.append(I + '<figure class="article-figure diagram-figure" id="figure-%s">' % v)
-                out.append(I + '  <a class="diagram-link" href="diagram/#%s" aria-label="%s, on the Diagrams page">' % (v, html.escape(t1)))
-                out.append(I + '    <img class="fig-light" src="assets/diagrams/%s-fig.webp" width="%d" height="%d" loading="lazy" alt="%s">' % (v, w // 2, hgt // 2, alt))
-                out.append(I + '    <img class="fig-dark" src="assets/diagrams/%s-fig-dark.webp" width="%d" height="%d" loading="lazy" alt="%s">' % (v, w // 2, hgt // 2, alt))
-                out.append(I + '  </a>')
+                out.append(I + '  <div class="wsd" data-diagram="%s" data-compact></div>' % v)
+                out.append(I + '  <figcaption class="diagram-more"><a href="diagram/%s/">%s, on its own page</a></figcaption>' % (v, html.escape(t1)))
                 out.append(I + '</figure>')
             elif k == 'quote':
                 lines = []
@@ -302,6 +318,7 @@ def main(path):
             else:
                 out.append(I + '<p>%s</p>' % notes_in(v))
             j += 1
+        close_band()
         out.append('            </section>')
         out.append('')
     body = '\n'.join(out).rstrip() + '\n'
@@ -313,16 +330,21 @@ def main(path):
 
     if title:
         main_t, _, sub = title.partition(':')
-        # the title on two lines, broken at the space nearest its middle
+        # the title on two lines, broken at the space nearest its middle, then
+        # the rest of the Doc's title after its colon, wrapping as it needs
         words = main_t.split()
         cut = min(range(1, len(words)), key=lambda k: abs(len(' '.join(words[:k])) - len(' '.join(words[k:])))) if len(words) > 1 else 1
-        lines = ' '.join('<span class="title-line">%s</span>' % html.escape(' '.join(p), quote=False) for p in (words[:cut], words[cut:]) if p)
+        parts = [' '.join(p) for p in (words[:cut], words[cut:]) if p]
+        if sub.strip():
+            parts[-1] += ':'
+        lines = ' '.join('<span class="title-line">%s</span>' % html.escape(p, quote=False) for p in parts)
+        if sub.strip():
+            lines += ' <span class="title-line title-wrap">%s</span>' % html.escape(sub.strip(), quote=False)
         site = re.sub(r'(<h1 class="article-title"><a class="heading-link title-top" href="#">).*?(</a></h1>)',
                       lambda m: m.group(1) + lines + m.group(2),
                       site, count=1, flags=re.S)
-        if sub.strip():
-            site = re.sub(r'(<p class="article-subtitle">).*?(</p>)',
-                          lambda m: m.group(1) + html.escape(sub.strip(), quote=False) + m.group(2), site, count=1, flags=re.S)
+    site = re.sub(r'(<p class="article-subtitle">).*?(</p>)',
+                  lambda m: m.group(1) + SUBTITLE + m.group(2), site, count=1, flags=re.S)
     open(ARTICLE, 'w', encoding='utf-8').write(site)
     print('%d sections, %d notes: %s' % (len(sections), len(note_order), ', '.join(s['id'] for s in sections)))
     missing = set(notes) - set(note_order)

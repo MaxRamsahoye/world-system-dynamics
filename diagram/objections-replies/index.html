@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" class="hide-scrollbar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Three objections contest the cause or the exit; two propose alternative drivers, independent of political economy">
+  <link id="favicon-ico" rel="icon" href="../../favicon/favicon-light.ico?v=w" sizes="any">
+  <link id="favicon-32" rel="icon" type="image/png" sizes="32x32" href="../../favicon/favicon-32-light.png?v=w">
+  <link id="favicon-192" rel="icon" type="image/png" sizes="192x192" href="../../favicon/favicon-192-light.png?v=w">
+  <link id="favicon-apple" rel="apple-touch-icon" href="../../favicon/apple-touch-icon-light.png?v=w">
+  <script>
+    try {
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      // arriving from another page of the site (or a refresh, or back/forward): fade in
+      var fromSite = false;
+      try { fromSite = !!document.referrer && (function (r, s) { return r.origin === s.origin && r.pathname.indexOf(s.pathname) === 0; })(new URL(document.referrer), new URL('../../', location.href)); } catch (e) {}
+      // browsers with cross-document view transitions crossfade between pages
+      // themselves; the others fade out and in (and so does a refresh)
+      var vt = 'CSSViewTransitionRule' in window;
+      if (vt) document.documentElement.classList.add('vt');
+      if ((fromSite || (navEntry && navEntry.type !== 'navigate')) && (!vt || (navEntry && navEntry.type === 'reload'))) document.documentElement.classList.add('page-entering');
+    } catch (e) {}
+    try {
+      // no theme chosen yet: follow the system setting
+      var sys = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var t = localStorage.getItem('theme');
+      // a theme chosen with t holds only until the system setting changes
+      if (t && localStorage.getItem('themeSystem') !== sys) { t = null; localStorage.removeItem('theme'); }
+      t = t || sys;
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('blueLinks') !== 'off') document.documentElement.classList.add('colour');  // blue links (c): on by default
+      if (localStorage.getItem('headings') !== 'sans') document.documentElement.classList.add('serif-headings');
+      // the band colour (b): midnight blue by default, or sepia or black
+      var band = localStorage.getItem('bandColour') || 'midnight';
+      if (band === 'midnight' || band === 'black') document.documentElement.classList.add('band-' + band);
+    } catch (e) {}
+  </script>
+  <title>Objections and Replies — World-System Dynamics</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="World-System Dynamics">
+  <meta property="og:title" content="Objections and Replies — World-System Dynamics">
+  <meta property="og:description" content="Three objections contest the cause or the exit; two propose alternative drivers, independent of political economy">
+  <meta property="og:url" content="https://maxramsahoye.github.io/world-system-dynamics/diagram/objections-replies/">
+  <meta property="og:image" content="https://maxramsahoye.github.io/world-system-dynamics/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Four squares, red, amber, amber and green: the four possible world-systems, the site’s loading mark">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="../../assets/site.css?v=b200be51" rel="stylesheet">
+  <style>
+    /* a band from the top of the window to just below the intro */
+    .dg-top {
+      position: relative;
+      z-index: 0;
+      margin-bottom: 120px;
+    }
+
+    .dg-top::before {
+      content: '';
+      position: absolute;
+      top: -180px;
+      bottom: -96px;
+      left: 50%;
+      width: 100vw;
+      transform: translateX(-50%);
+      background: var(--band-bg);
+      z-index: -1;
+    }
+
+    .dg-top .page-intro {
+      margin-bottom: 0;
+    }
+
+    .dg-kicker {
+      margin: 0 0 14px;
+      font-family: var(--mono-caps);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dg-top .page-intro em {
+      font-style: italic;
+    }
+
+    /* the site name sits in the top-right corner */
+    .site-title,
+    body.footer-in-view .site-title {
+      position: absolute;
+      z-index: 10;
+      top: 32px;
+      right: 40px;
+      left: auto;
+      bottom: auto;
+      margin: 0;
+      text-align: right;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 960px) {
+      .site-title,
+      body.footer-in-view .site-title {
+        top: 26px;
+        right: 24px;
+      }
+    }
+
+    .page-main {
+      max-width: 1140px;
+    }
+
+    /* the menu: All Diagrams, then each diagram, the page's own underlined.
+       Across the top on narrower windows; down the left, level with the
+       middle of the window, where there is room */
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 30px;
+      margin: 0 0 64px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .view-tabs a {
+      display: inline-block;
+      padding: 2px 0;
+      border-bottom: 1.5px solid transparent;
+      font-family: var(--mono-caps);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .view-tabs a:hover {
+      color: var(--canvas-ink);
+    }
+
+    .view-tabs a[aria-current="page"] {
+      color: var(--canvas-ink);
+      border-bottom-color: currentColor;
+    }
+
+    @media (min-width: 1280px) {
+      .view-tabs {
+        position: fixed;
+        z-index: 5;
+        top: 50%;
+        left: 40px;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 22px;
+        margin: 0;
+        transform: translateY(-50%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+
+      /* shown once the band is passed (the band is the page's title) */
+      body.dg-past-top .view-tabs {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .page-main {
+        max-width: 1060px;
+      }
+
+      /* clear of the menu, where the window leaves too little room for it */
+      .dg-body {
+        box-sizing: border-box;
+        padding-left: max(0px, 250px - (100vw - 1060px) / 2);
+      }
+    }
+
+    /* the index: a card for each diagram, with the diagram in small */
+    .dg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 32px;
+      margin: 0 0 160px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .dg-card a {
+      display: block;
+      height: 100%;
+      box-sizing: border-box;
+      border: 1px solid color-mix(in srgb, var(--canvas-ink) 18%, transparent);
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .dg-card a:hover {
+      border-color: var(--canvas-ink);
+    }
+
+    .dg-thumb {
+      position: relative;
+      display: block;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-bottom: 1px solid color-mix(in srgb, var(--canvas-ink) 12%, transparent);
+      pointer-events: none;
+    }
+
+    /* drawn at a full width, then scaled down to the card's */
+    .dg-thumb .wsd {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1000px;
+      padding: 44px 50px;
+      transform-origin: 0 0;
+      transform: scale(var(--dg-scale, 0.3));
+    }
+
+    .dg-thumb .wsd-body > * {
+      min-width: 0;
+    }
+
+    .dg-thumb .wsd-foot,
+    .dg-thumb .wsd-foot2 {
+      display: none;
+    }
+
+    .dg-card-text {
+      display: block;
+      padding: 22px 26px 28px;
+    }
+
+    .dg-num {
+      display: block;
+      margin-bottom: 8px;
+      font-family: var(--mono-caps);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dg-name {
+      display: block;
+      font-family: var(--serif);
+      font-size: 25px;
+      line-height: 1.2;
+    }
+
+    .dg-sub {
+      display: block;
+      margin-top: 10px;
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--canvas-ink);
+    }
+
+    /* a diagram's page: the diagram, then the way on */
+    .dg-diagram {
+      margin-bottom: 120px;
+    }
+
+    .dg-pager {
+      display: flex;
+      justify-content: space-between;
+      gap: 32px;
+      margin: 0 0 160px;
+      padding-top: 24px;
+      border-top: 1px solid color-mix(in srgb, var(--canvas-ink) 18%, transparent);
+      font-family: Inter, sans-serif;
+      font-size: 15px;
+    }
+
+    .dg-pager a {
+      display: block;
+      max-width: 45%;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .dg-pager a:hover .dg-pager-name {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .dg-pager .dg-next {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .dg-pager-dir {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--mono-caps);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dg-pager-name {
+      font-family: var(--serif);
+      font-size: 21px;
+      line-height: 1.25;
+    }
+
+    .dg-in-article {
+      margin: -80px 0 96px;
+      font-family: Inter, sans-serif;
+      font-size: 15px;
+    }
+
+    .dg-in-article a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .dg-in-article a:hover {
+      color: var(--canvas-ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .dg-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .view-tabs {
+        gap: 12px 22px;
+      }
+    }
+  </style>
+  <link href="../../assets/diagrams.css?v=4930dea6" rel="stylesheet">
+</head>
+<body>
+  <a class="back-arrow" href="../../" aria-label="Back to the article" data-direct>
+    <svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter">
+      <path d="M10,1.5 L5,6 L18,6 A4,4 0 0 1 18,14 L1,14"/>
+      <path d="M10,10.5 L5,6"/>
+    </svg>
+  </a>
+
+  <main class="page-main">
+    <div class="dg-top wide-top on-band">
+    <p class="dg-kicker">Diagram 10</p>
+    <h1 class="page-title"><a class="heading-link title-top" href="#">Objections and Replies</a></h1>
+    <p class="page-intro">Three objections contest the cause or the exit; two propose alternative drivers, independent of political economy</p>
+    </div>
+
+    <div class="dg-body">
+    <nav aria-label="The diagrams"><ul class="view-tabs">
+      <li><a href="../../">All Diagrams</a></li>
+      <li><a href="../../typology-existential-risk/">Typology</a></li>
+      <li><a href="../../three-perspective-shifts/">Perspective-shifts</a></li>
+      <li><a href="../../anatomy-world-system/">Anatomy</a></li>
+      <li><a href="../../five-phases/">Five phases</a></li>
+      <li><a href="../../four-worlds/">Four worlds</a></li>
+      <li><a href="../../coupled-races/">Coupled races</a></li>
+      <li><a href="../../transition-risk/">Transition risk</a></li>
+      <li><a href="../../hypothesis-chain/">Hypothesis</a></li>
+      <li><a href="../../fermi-two-solutions/">Fermi Paradox</a></li>
+      <li><a href="./" aria-current="page">Objections</a></li>
+    </ul></nav>
+
+    <div class="dg-diagram wsd" data-diagram="objections-replies" data-headless></div>
+
+    <nav class="dg-pager" aria-label="The other diagrams">
+      <a class="dg-prev" href="../../fermi-two-solutions/"><span class="dg-pager-dir">← Diagram 9</span><span class="dg-pager-name">Two Solutions to the Fermi Paradox: Technology <span class="amp">&amp;</span> World-Systemic Self-Destruction</span></a>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+    <div class="footer-head">
+    <p class="footer-subtitle"><em>It is easier to imagine the end of the world than the end of capitalism</em></p>
+    <p class="footer-title"><a class="heading-link" href="../../">world-system dynamics</a></p>
+    <p class="footer-author">A project by <a class="author-link" href="https://maxramsahoye.github.io/max/" target="_blank" rel="noopener">Max Ramsahoye</a> on existential risk and the political economy of AI</p>
+    </div>
+    <nav class="footer-sitemap" aria-label="Sitemap">
+      <p class="sitemap-heading"><a href="../../list/">All Pages</a></p>
+      <ol>
+        <li><a href="../../">Article</a></li>
+        <li><a href="../../overviews/">Overviews</a></li>
+        <li><a href="../../diagram/">Diagrams</a></li>
+        <li><a class="footer-contact" href="mailto:maxjosephholly@outlook.com" data-email="maxjosephholly@outlook.com">Contact</a></li>
+      </ol>
+    </nav>
+    </div>
+  </footer>
+
+  <div class="progress-pill progress-edge" data-start=".dg-top" data-start-offset="88" aria-hidden="true">
+    <div class="progress-pill-fill"></div>
+  </div>
+
+  <button class="scroll-top-btn" type="button" aria-label="Scroll to top" data-show-after=".dg-top">
+    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+      <polygon points="14,9.078 20.328,18.922 14,15.969 7.672,18.922"/>
+    </svg>
+  </button>
+
+  <a class="site-title" href="../../">World-System<br>Dynamics</a>
+
+  <script src="../../assets/diagrams.js?v=00cb33f6"></script>
+  <script>
+    (function () {
+      function fit() {
+        document.querySelectorAll('.dg-thumb').forEach(function (t) {
+          var d = t.querySelector('.wsd');
+          if (!d) return;
+          var s = Math.min(t.clientWidth / 1000, t.clientHeight / Math.max(1, d.offsetHeight));
+          d.style.setProperty('--dg-scale', s.toFixed(4));
+          d.style.left = Math.max(0, (t.clientWidth - 1000 * s) / 2) + 'px';
+        });
+      }
+      var top = document.querySelector('.dg-top');
+      function past() {
+        document.body.classList.toggle('dg-past-top', !top || top.getBoundingClientRect().bottom + 96 < 140);
+      }
+      window.addEventListener('resize', fit);
+      window.addEventListener('scroll', past, { passive: true });
+      window.addEventListener('load', function () { fit(); past(); });
+      if (document.fonts) document.fonts.ready.then(fit);
+      fit();
+      past();
+    })();
+  </script>
+  <script src="../../assets/site.js?v=e574f07a" data-base="../../"></script>
+  <script src="../../assets/tools.js?v=63f7a15c" data-search-scope=".dg-diagram" data-hide-until=".dg-top"></script>
+</body>
+</html>

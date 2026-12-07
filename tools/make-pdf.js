@@ -45,6 +45,7 @@ const CSS = `
   .author a { color: inherit; }
   h1 { margin: 0 0 14pt; font-family: 'Inter', sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: 29pt; line-height: 1.08; }
   h1 .title-line { display: block; white-space: nowrap; }
+  h1 .title-wrap { white-space: normal; }
   .subtitle { margin: 0; font-weight: 600; font-size: 14.5pt; line-height: 1.3; }
   section { margin: 0 0 8pt; }
   h2 { margin: 28pt 0 9pt; font-size: 20pt; font-weight: 600; line-height: 1.2; break-after: avoid; }
@@ -86,7 +87,9 @@ const CSS = `
   #contents .live-sub { font-size: 9pt; }
   /* the diagrams across the text column, each kept on one page */
   .article-figure { margin: 18pt 0; break-inside: avoid; }
-  .article-figure img { display: block; width: 100%; height: auto; }
+  /* drawn by assets/diagrams.js, set a little small to fit the column */
+  .article-figure .wsd { zoom: 0.7; }
+  .article-figure .diagram-more { display: none; }
   .block-quote { margin: 12pt 0 12pt 1.2em; padding-left: 0.9em; border-left: 0.75pt solid #999; }
   .block-quote p { font-size: 0.9em; line-height: 1.35; }
   .label-list > li::before { content: '\\2014\\00a0\\00a0'; }
@@ -120,9 +123,9 @@ const CSS = `
       sup.textContent = i + 1;
       ref.replaceWith(sup);
     });
-    body.querySelectorAll('img').forEach((img) => img.removeAttribute('loading'));
-    // the diagrams without their links to the Diagrams page
-    body.querySelectorAll('.diagram-link').forEach((a) => a.replaceWith(...a.childNodes));
+    // the diagrams without their links to their pages (they are drawn again
+    // in the PDF's page, by their own script)
+    body.querySelectorAll('.diagram-more').forEach((n) => n.remove());
     // headings lose their self-links, keeping their text
     body.querySelectorAll('.heading-link').forEach((a) => a.replaceWith(...a.childNodes));
     const sections = Array.from(body.children);
@@ -144,14 +147,17 @@ const CSS = `
   });
   const doc = '<!doctype html><html><head><meta charset="utf-8"><base href="file://' + ROOT + '/">' +
     '<title>' + parts.titleText + '</title>' +
-    '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@700&display=swap" rel="stylesheet">' +
+    '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@700&family=Inter+Tight:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">' +
+    '<link href="assets/diagrams.css" rel="stylesheet">' +
     '<style>' + CSS + '</style></head><body>' +
     '<div class="title-page"><p class="author">' + parts.author + '</p><h1>' + parts.title + '</h1><p class="subtitle">' + parts.subtitle + '</p></div>' +
     parts.bandPages.map((h) => '<div class="band-page">' + h + '</div>').join('') +
-    parts.rest.replace('<section', '<section class="article-start"') + '</body></html>';
+    parts.rest.replace('<section', '<section class="article-start"') +
+    '<script src="assets/diagrams.js"></script></body></html>';
   await page.setContent(doc, { waitUntil: 'load', timeout: 20000 }).catch(() => page.setContent(doc, { waitUntil: 'domcontentloaded' }));
   // the margins' type is not in the page itself, so load it by name
-  await page.evaluate(() => Promise.all(['400 8pt "IBM Plex Sans"', '500 10pt "IBM Plex Sans"', '700 29pt "Inter"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready));
+  await page.waitForFunction(() => document.querySelectorAll('[data-diagram]:not([data-ready])').length === 0);
+  await page.evaluate(() => Promise.all(['400 15px "Inter Tight"', '600 15px "Inter Tight"', '400 8pt "IBM Plex Sans"', '500 10pt "IBM Plex Sans"', '700 29pt "Inter"'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready));
   await page.pdf({
     path: OUT,
     format: 'A4',

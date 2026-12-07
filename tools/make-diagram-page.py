@@ -1,35 +1,37 @@
 #!/usr/bin/env python3
-"""Build the Diagrams page (diagram/index.html) from the Overviews page's
-frame and the diagrams in tools/diagrams.
+"""Build the Diagrams pages from the Overviews page's frame: the index
+(diagram/index.html), a card for each diagram, and a page for each diagram
+(diagram/<name>/index.html), with a menu down the left to move between them.
 
 Usage (from the repository root): python3 tools/make-diagram-page.py
-Run it after tools/make-diagrams.js, and again whenever a diagram's title
-or subtitle changes (they are read from its SVG).
-
-The page: an index of cards, one for each diagram in the order the article
-sets them, then each diagram whole (with its closing paragraphs), with a
-link to its place in the article. The dark theme shows the dark versions.
+Run it again whenever a diagram is added, or its title or subtitle changes:
+they are read from assets/diagrams.js, which draws the diagrams themselves.
 """
+import hashlib
 import html
+import os
 import re
 
-from PIL import Image
-
-ORDER = ['typology-existential-risk', 'three-perspective-shifts', 'anatomy-world-system', 'five-phases',
-         'four-worlds', 'coupled-races', 'transition-risk', 'hypothesis-chain', 'fermi-two-solutions',
-         'objections-replies']
-SVG = {'four-worlds': 'tools/diagrams/four-worlds/svg/four-worlds-tinted.svg'}
+# the order the article sets them, and a short name for each in the menu
+MENU = [('typology-existential-risk', 'Typology'), ('three-perspective-shifts', 'Perspective-shifts'),
+        ('anatomy-world-system', 'Anatomy'), ('five-phases', 'Five phases'), ('four-worlds', 'Four worlds'),
+        ('coupled-races', 'Coupled races'), ('transition-risk', 'Transition risk'),
+        ('hypothesis-chain', 'Hypothesis'), ('fermi-two-solutions', 'Fermi Paradox'),
+        ('objections-replies', 'Objections')]
 
 DESC = ('Ten diagrams from <a class="plain-link" href="../"><em>The Capitalist Self-Destruction Hypothesis</em></a>: '
         'the source of existential risk relocated from humanity to the world-system, the races it runs, '
-        'the four possible world-systems, and the hypothesis and its objections.')
+        'the four possible world-systems, and the hypothesis and its objections. Each can be explored: '
+        'point to any part to see what it connects to.')
+
+SITE = 'https://maxramsahoye.github.io/world-system-dynamics/'
 
 STYLE = '''  <style>
     /* a band from the top of the window to just below the intro */
     .dg-top {
       position: relative;
       z-index: 0;
-      margin-bottom: 160px;
+      margin-bottom: 120px;
     }
 
     .dg-top::before {
@@ -46,6 +48,20 @@ STYLE = '''  <style>
 
     .dg-top .page-intro {
       margin-bottom: 0;
+    }
+
+    .dg-kicker {
+      margin: 0 0 14px;
+      font-family: var(--mono-caps);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dg-top .page-intro em {
+      font-style: italic;
     }
 
     /* the site name sits in the top-right corner */
@@ -75,20 +91,79 @@ STYLE = '''  <style>
       max-width: 1140px;
     }
 
-    /* the light diagrams in the light theme, the dark ones in the dark */
-    .fig-dark,
-    html[data-theme="dark"] .fig-light {
-      display: none;
+    /* the menu: All Diagrams, then each diagram, the page's own underlined.
+       Across the top on narrower windows; down the left, level with the
+       middle of the window, where there is room */
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 30px;
+      margin: 0 0 64px;
+      padding: 0;
+      list-style: none;
     }
 
-    html[data-theme="dark"] .fig-dark {
-      display: block;
+    .view-tabs a {
+      display: inline-block;
+      padding: 2px 0;
+      border-bottom: 1.5px solid transparent;
+      font-family: var(--mono-caps);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s ease, border-color 0.2s ease;
     }
 
-    /* the index: a card for each diagram */
+    .view-tabs a:hover {
+      color: var(--canvas-ink);
+    }
+
+    .view-tabs a[aria-current="page"] {
+      color: var(--canvas-ink);
+      border-bottom-color: currentColor;
+    }
+
+    @media (min-width: 1280px) {
+      .view-tabs {
+        position: fixed;
+        z-index: 5;
+        top: 50%;
+        left: 40px;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 22px;
+        margin: 0;
+        transform: translateY(-50%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+
+      /* shown once the band is passed (the band is the page's title) */
+      body.dg-past-top .view-tabs {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .page-main {
+        max-width: 1060px;
+      }
+
+      /* clear of the menu, where the window leaves too little room for it */
+      .dg-body {
+        box-sizing: border-box;
+        padding-left: max(0px, 250px - (100vw - 1060px) / 2);
+      }
+    }
+
+    /* the index: a card for each diagram, with the diagram in small */
     .dg-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 32px;
       margin: 0 0 160px;
       padding: 0;
@@ -110,21 +185,32 @@ STYLE = '''  <style>
     }
 
     .dg-thumb {
+      position: relative;
       display: block;
       aspect-ratio: 4 / 3;
       overflow: hidden;
       border-bottom: 1px solid color-mix(in srgb, var(--canvas-ink) 12%, transparent);
+      pointer-events: none;
     }
 
-    .dg-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #fff;
+    /* drawn at a full width, then scaled down to the card's */
+    .dg-thumb .wsd {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1000px;
+      padding: 44px 50px;
+      transform-origin: 0 0;
+      transform: scale(var(--dg-scale, 0.3));
     }
 
-    html[data-theme="dark"] .dg-thumb img {
-      background: #000;
+    .dg-thumb .wsd-body > * {
+      min-width: 0;
+    }
+
+    .dg-thumb .wsd-foot,
+    .dg-thumb .wsd-foot2 {
+      display: none;
     }
 
     .dg-card-text {
@@ -159,45 +245,68 @@ STYLE = '''  <style>
       color: var(--canvas-ink);
     }
 
-    /* each diagram whole */
-    .dg-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    /* a diagram's page: the diagram, then the way on */
+    .dg-diagram {
+      margin-bottom: 120px;
     }
 
-    .dg-item {
-      padding: 0 0 128px;
-      scroll-margin-top: 40px;
-    }
-
-    .dg-item img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 6px;
-    }
-
-    .dg-item-head {
+    .dg-pager {
       display: flex;
-      align-items: baseline;
       justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 20px;
-    }
-
-    .dg-item-head .dg-num {
-      margin: 0;
-    }
-
-    .dg-item-head a {
+      gap: 32px;
+      margin: 0 0 160px;
+      padding-top: 24px;
+      border-top: 1px solid color-mix(in srgb, var(--canvas-ink) 18%, transparent);
       font-family: Inter, sans-serif;
       font-size: 15px;
+    }
+
+    .dg-pager a {
+      display: block;
+      max-width: 45%;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .dg-pager a:hover .dg-pager-name {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .dg-pager .dg-next {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .dg-pager-dir {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--mono-caps);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dg-pager-name {
+      font-family: var(--serif);
+      font-size: 21px;
+      line-height: 1.25;
+    }
+
+    .dg-in-article {
+      margin: -80px 0 96px;
+      font-family: Inter, sans-serif;
+      font-size: 15px;
+    }
+
+    .dg-in-article a {
       color: var(--muted);
       text-decoration: none;
     }
 
-    .dg-item-head a:hover {
+    .dg-in-article a:hover {
       color: var(--canvas-ink);
       text-decoration: underline;
       text-underline-offset: 3px;
@@ -208,61 +317,147 @@ STYLE = '''  <style>
         grid-template-columns: 1fr;
         gap: 24px;
       }
+
+      .view-tabs {
+        gap: 12px 22px;
+      }
     }
   </style>'''
 
+# fits each card's diagram to its card, and shows the menu down the left once
+# the band at the top is passed
+SCRIPT = '''  <script>
+    (function () {
+      function fit() {
+        document.querySelectorAll('.dg-thumb').forEach(function (t) {
+          var d = t.querySelector('.wsd');
+          if (!d) return;
+          var s = Math.min(t.clientWidth / 1000, t.clientHeight / Math.max(1, d.offsetHeight));
+          d.style.setProperty('--dg-scale', s.toFixed(4));
+          d.style.left = Math.max(0, (t.clientWidth - 1000 * s) / 2) + 'px';
+        });
+      }
+      var top = document.querySelector('.dg-top');
+      function past() {
+        document.body.classList.toggle('dg-past-top', !top || top.getBoundingClientRect().bottom + 96 < 140);
+      }
+      window.addEventListener('resize', fit);
+      window.addEventListener('scroll', past, { passive: true });
+      window.addEventListener('load', function () { fit(); past(); });
+      if (document.fonts) document.fonts.ready.then(fit);
+      fit();
+      past();
+    })();
+  </script>
+'''
 
-def info(name):
-    path = SVG.get(name, 'tools/diagrams/svg/%s.svg' % name)
-    s = re.sub(r'base64,[^)]*\)', '', open(path, encoding='utf-8').read())
-    texts = [html.unescape(re.sub(r'<[^>]+>', '', t)).strip() for t in re.findall(r'<text[^>]*>(.*?)</text>', s, re.S)]
-    return texts[0], texts[1]
+
+def version(path):
+    return hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
+
+
+def diagrams():
+    src = open('assets/diagrams.js', encoding='utf-8').read()
+    out = {}
+    for key, title, sub in re.findall(r"D\['([a-z-]+)'\] = \{\s*title: '((?:[^'\\]|\\.)*)',\s*sub: '((?:[^'\\]|\\.)*)'", src):
+        out[key] = (title, sub)
+    return out
+
+
+def plain(s):
+    return html.unescape(re.sub(r'<[^>]+>', '', s))
+
+
+def menu(current, up):
+    items = ['      <li><a href="%s"%s>All Diagrams</a></li>' % (up or './', ' aria-current="page"' if current is None else '')]
+    for key, label in MENU:
+        href = ('%s/' % key) if current is None else ('./' if key == current else '../%s/' % key)
+        items.append('      <li><a href="%s"%s>%s</a></li>' % (href, ' aria-current="page"' if key == current else '', label))
+    return '    <nav aria-label="The diagrams"><ul class="view-tabs">\n%s\n    </ul></nav>' % '\n'.join(items)
+
+
+def frame(shell, depth, title, desc, url, main_html, scope):
+    page = shell
+    page = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + html.escape(desc), page, count=1)
+    page = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + html.escape(desc), page, count=1)
+    page = page.replace('<title>Overviews — ', '<title>%s — ' % html.escape(title)).replace('content="Overviews — ', 'content="%s — ' % html.escape(title))
+    page = page.replace(SITE + 'overviews/', SITE + url)
+    page = re.sub(r'  <style>.*?</style>', lambda m: STYLE, page, count=1, flags=re.S)
+    page = re.sub(r'  <main class="page-main">.*?</main>', lambda m: main_html, page, count=1, flags=re.S)
+    # the Overviews page's script, which builds it from the article, is not needed
+    page = re.sub(r'  <script>\n    // built from the article.*?</script>\n\n', '', page, count=1, flags=re.S)
+    page = page.replace('data-start=".ov-top"', 'data-start=".dg-top"').replace('data-show-after=".ov-top"', 'data-show-after=".dg-top"')
+    page = page.replace('data-search-scope=".ov-sections" data-hide-until=".ov-top"', 'data-search-scope="%s" data-hide-until=".dg-top"' % scope)
+    # the diagrams' own style and script, and the font they are set in
+    page = page.replace('&family=Inter:ital', '&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:ital')
+    page = page.replace('</head>', '  <link href="../assets/diagrams.css?v=%s" rel="stylesheet">\n</head>' % version('assets/diagrams.css'), 1)
+    page = page.replace('  <script src="../assets/site.js', '  <script src="../assets/diagrams.js?v=%s"></script>\n%s  <script src="../assets/site.js' % (version('assets/diagrams.js'), SCRIPT), 1)
+    if depth == 2:
+        page = re.sub(r'((?:href|src|data-base)=")\.\./', r'\1../../', page)
+        page = page.replace("new URL('../', location.href)", "new URL('../../', location.href)")
+    return page
 
 
 def main():
-    page = open('overviews/index.html', encoding='utf-8').read()
-
-    page = re.sub(r'(<meta name="description" content=")[^"]*', r'\1Ten diagrams from The Capitalist Self-Destruction Hypothesis.', page, count=1)
-    page = re.sub(r'(<meta property="og:description" content=")[^"]*', r'\1Ten diagrams from The Capitalist Self-Destruction Hypothesis.', page, count=1)
-    page = page.replace('<title>Overviews — ', '<title>Diagrams — ').replace('content="Overviews — ', 'content="Diagrams — ')
-    page = page.replace('world-system-dynamics/overviews/', 'world-system-dynamics/diagram/')
-    page = re.sub(r'  <style>.*?</style>', lambda m: STYLE, page, count=1, flags=re.S)
-
-    # only the diagrams the article sets have a place in it to link to
+    shell = open('overviews/index.html', encoding='utf-8').read()
     article = open('index.html', encoding='utf-8').read()
-    cards, items = [], []
-    for i, name in enumerate(ORDER, 1):
-        title, sub = info(name)
-        t, s = html.escape(title), html.escape(sub)
-        fw, fh = Image.open('assets/diagrams/%s.webp' % name).size
-        tw, th = Image.open('assets/diagrams/%s-fig.webp' % name).size
-        cards.append(
-            '      <li class="dg-card"><a href="#%s">\n'
-            '        <span class="dg-thumb"><img class="fig-light" src="../assets/diagrams/%s-fig.webp" width="%d" height="%d" loading="lazy" alt=""><img class="fig-dark" src="../assets/diagrams/%s-fig-dark.webp" width="%d" height="%d" loading="lazy" alt=""></span>\n'
-            '        <span class="dg-card-text"><span class="dg-num">Diagram %d</span><span class="dg-name">%s</span><span class="dg-sub">%s</span></span>\n'
-            '      </a></li>' % (name, name, tw // 2, th // 2, name, tw // 2, th // 2, i, t, s))
-        items.append(
-            '      <li class="dg-item" id="%s">\n'
-            '        <div class="dg-item-head"><p class="dg-num">Diagram %d</p>%s</div>\n'
-            '        <img class="fig-light" src="../assets/diagrams/%s.webp" width="%d" height="%d" loading="lazy" alt="%s: %s">\n'
-            '        <img class="fig-dark" src="../assets/diagrams/%s-dark.webp" width="%d" height="%d" loading="lazy" alt="%s: %s">\n'
-            '      </li>' % (name, i, ('<a href="../#figure-%s">In the article</a>' % name) if 'id="figure-%s"' % name in article else '', name, fw // 2, fh // 2, t, s, name, fw // 2, fh // 2, t, s))
+    info = diagrams()
+    missing = [k for k, _ in MENU if k not in info]
+    if missing:
+        raise SystemExit('Not in assets/diagrams.js: ' + ', '.join(missing))
 
+    # the index
+    cards = []
+    for i, (key, _) in enumerate(MENU, 1):
+        t, s = info[key]
+        cards.append(
+            '      <li class="dg-card"><a href="%s/">\n'
+            '        <span class="dg-thumb" aria-hidden="true"><span class="wsd" data-diagram="%s" data-static data-compact data-headless></span></span>\n'
+            '        <span class="dg-card-text"><span class="dg-num">Diagram %d</span><span class="dg-name">%s</span><span class="dg-sub">%s</span></span>\n'
+            '      </a></li>' % (key, key, i, t, s))
     main_html = ('  <main class="page-main">\n'
                  '    <div class="dg-top wide-top on-band">\n'
                  '    <h1 class="page-title"><a class="heading-link title-top" href="#">Diagrams</a></h1>\n'
                  '    <p class="page-intro">%s</p>\n'
                  '    </div>\n\n'
-                 '    <ul class="dg-grid" aria-label="The diagrams">\n%s\n    </ul>\n\n'
-                 '    <ol class="dg-list">\n%s\n    </ol>\n'
-                 '  </main>') % (DESC, '\n'.join(cards), '\n'.join(items))
-    page = re.sub(r'  <main class="page-main">.*?</main>', lambda m: main_html, page, count=1, flags=re.S)
-    # the Overviews page's script, which builds it from the article, is not needed
-    page = re.sub(r'  <script>\n    // built from the article.*?</script>\n\n', '', page, count=1, flags=re.S)
-    page = page.replace('data-start=".ov-top"', 'data-start=".dg-top"').replace('data-show-after=".ov-top"', 'data-show-after=".dg-top"')
-    page = page.replace('data-search-scope=".ov-sections" data-hide-until=".ov-top"', 'data-search-scope=".dg-grid" data-hide-until=".dg-top"')
+                 '    <div class="dg-body">\n'
+                 '%s\n\n'
+                 '    <ul class="dg-grid" aria-label="The diagrams">\n%s\n    </ul>\n'
+                 '    </div>\n'
+                 '  </main>') % (DESC, menu(None, None), '\n'.join(cards))
+    page = frame(shell, 1, 'Diagrams', 'Ten diagrams from The Capitalist Self-Destruction Hypothesis.', 'diagram/', main_html, '.dg-grid')
     open('diagram/index.html', 'w', encoding='utf-8').write(page)
-    print('diagram/index.html: %d diagrams' % len(ORDER))
+
+    # a page for each
+    for i, (key, _) in enumerate(MENU):
+        t, s = info[key]
+        prev_k = MENU[i - 1][0] if i else None
+        next_k = MENU[i + 1][0] if i + 1 < len(MENU) else None
+        pager = '    <nav class="dg-pager" aria-label="The other diagrams">\n'
+        if prev_k:
+            pager += '      <a class="dg-prev" href="../%s/"><span class="dg-pager-dir">← Diagram %d</span><span class="dg-pager-name">%s</span></a>\n' % (prev_k, i, info[prev_k][0])
+        if next_k:
+            pager += '      <a class="dg-next" href="../%s/"><span class="dg-pager-dir">Diagram %d →</span><span class="dg-pager-name">%s</span></a>\n' % (next_k, i + 2, info[next_k][0])
+        pager += '    </nav>'
+        in_article = ''
+        if 'id="figure-%s"' % key in article:
+            in_article = '    <p class="dg-in-article"><a href="../../#figure-%s">See it in the article →</a></p>\n\n' % key
+        main_html = ('  <main class="page-main">\n'
+                     '    <div class="dg-top wide-top on-band">\n'
+                     '    <p class="dg-kicker">Diagram %d</p>\n'
+                     '    <h1 class="page-title"><a class="heading-link title-top" href="#">%s</a></h1>\n'
+                     '    <p class="page-intro">%s</p>\n'
+                     '    </div>\n\n'
+                     '    <div class="dg-body">\n'
+                     '%s\n\n'
+                     '    <div class="dg-diagram wsd" data-diagram="%s" data-headless></div>\n\n'
+                     '%s%s\n'
+                     '    </div>\n'
+                     '  </main>') % (i + 1, t, s, menu(key, '../'), key, in_article, pager)
+        os.makedirs('diagram/%s' % key, exist_ok=True)
+        page = frame(shell, 2, plain(t), plain(s), 'diagram/%s/' % key, main_html, '.dg-diagram')
+        open('diagram/%s/index.html' % key, 'w', encoding='utf-8').write(page)
+    print('diagram/: the index and %d diagrams' % len(MENU))
 
 
 if __name__ == '__main__':
