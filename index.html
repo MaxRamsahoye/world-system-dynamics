@@ -1480,9 +1480,53 @@
       color: var(--frame-ink);
     }
 
+    /* a dividing line above it, across the window, appearing with it when
+       the down arrow is pressed: a hairline, with a pulse of the accent
+       coursing along it, left to right and back (as on civilisationtheory) */
+    @keyframes intro-flow {
+      from { background-position: -55% 0; }
+      to { background-position: 155% 0; }
+    }
+
     .article-body #overview::before,
     .article-body #overview::after {
-      display: none;
+      content: '';
+      display: block;
+      position: absolute;
+      /* (in view once the arrow has brought the Introduction to the top of
+         the window) */
+      top: 40px;
+      bottom: auto;
+      left: 50%;
+      width: 100vw;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    html.design-2 .article-body #overview {
+      padding-top: 112px;
+    }
+
+    .article-body #overview::before {
+      height: 1px;
+      background: color-mix(in srgb, var(--canvas-ink) 18%, transparent);
+    }
+
+    .article-body #overview::after {
+      top: 39.5px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--link-blue) 50%, transparent) no-repeat;
+      background-size: 35% 100%;
+      animation: intro-flow 3.2s ease-in-out infinite alternate both;
+      /* it begins once the Introduction has faded in */
+      animation-delay: 1s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .article-body #overview::after {
+        content: none;
+      }
     }
 
     #overview > h3:first-of-type {
