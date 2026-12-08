@@ -82,7 +82,9 @@ PRECEDENT = (
     '<a href="https://www.tandfonline.com/doi/full/10.1080/02604027.2020.1819116" target="_blank" rel="noopener">'
     '<em>Anarchy, Technology, and the Self-Destruction Hypothesis</em></a> (2020), which locates it in the political '
     'structure within which technology develops: the ‘anarchy-technology dilemma’ of an interstate system without an '
-    'overarching authority.')
+    'overarching authority. Its historical precursor is <em>Posadism</em>: in 1968 the Trotskyist J. Posadas argued that '
+    'any civilisation advanced enough to cross interstellar space must already have passed beyond capitalism to '
+    'socialism.')
 ADDED_AFTER = {'overview': [('h', (3, 'precedent', 'Precedent')), ('p', PRECEDENT)]}
 # headings that carry on the band before them rather than closing it
 BAND_KEEP = {'precedent'}
