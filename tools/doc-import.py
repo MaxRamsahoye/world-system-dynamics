@@ -76,8 +76,8 @@ DROP_NOTES = ['A techno-determinist variation']
 PRECEDENT = (
     'The hypothesis has two precedents. The first is a '
     '<em>techno-determinist</em> variation of the <em>Technological Self-Destruction Hypothesis</em>: Garrett asks '
-    '<a href="https://arxiv.org/abs/2405.00042" target="_blank" rel="noopener">whether artificial intelligence is the '
-    'great filter that makes advanced technological civilisations rare in the universe</a> (2024), locating the filter in AI '
+    '<a href="https://arxiv.org/abs/2405.00042" target="_blank" rel="noopener"><em>Is Artificial Intelligence the '
+    'great filter that makes advanced technical civilisations rare in the universe?</em></a> (2024), locating the filter in AI '
     'itself. The second is Sears’ '
     '<a href="https://www.tandfonline.com/doi/full/10.1080/02604027.2020.1819116" target="_blank" rel="noopener">'
     '<em>Anarchy, Technology, and the Self-Destruction Hypothesis</em></a> (2020), which locates it in the political '
