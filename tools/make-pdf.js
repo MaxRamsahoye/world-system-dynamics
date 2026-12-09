@@ -26,7 +26,7 @@ const CSS = `
   @page {
     size: A4;
     margin: 24mm 24mm 22mm;
-    @bottom-left { content: 'world-system dynamics'; font-family: 'IBM Plex Sans', sans-serif; font-size: 8pt; color: #1a3a9c; vertical-align: middle; }
+    @bottom-left { content: 'world-system dynamics'; font-family: 'IBM Plex Sans', sans-serif; font-size: 8pt; color: #dc143c; vertical-align: middle; }
     @bottom-right { content: counter(page); font-family: 'IBM Plex Sans', sans-serif; font-size: 8pt; color: #777; vertical-align: middle; }
   }
   @page :first {
@@ -34,7 +34,7 @@ const CSS = `
   }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { margin: 0; font-family: 'ET Bembo', Georgia, serif; font-size: 13.5pt; line-height: 1.42; color: #000; }
-  a { color: #1a3a9c; text-decoration: none; }
+  a { color: #dc143c; text-decoration: none; }
   .amp { font-style: normal; }
   /* the title on a page of its own, a little below the middle */
   .title-page { padding-top: 92mm; break-after: page; }
@@ -53,22 +53,22 @@ const CSS = `
   h4, h5 { margin: 16pt 0 5pt; font-size: 13.5pt; font-weight: 600; break-after: avoid; }
   p { margin: 0 0 9pt; orphans: 3; widows: 3; }
   /* the sections in the site's band (the Overview, then Basis and Contents
-     together) on pages of their own in its midnight blue, edge to edge,
+     together) on pages of their own in its crimson, edge to edge,
      their text centred on the page */
-  @page band { margin: 0; background: #0d1330; @bottom-left { content: none; } @bottom-right { content: none; } }
+  @page band { margin: 0; background: #a50e2d; @bottom-left { content: none; } @bottom-right { content: none; } }
   .band-page {
     page: band; break-before: page; break-inside: avoid;
     box-sizing: border-box; min-height: 296.5mm; padding: 24mm;
     display: flex; flex-direction: column; justify-content: center;
-    background: #0d1330; color: #fbf6ec;
+    background: #a50e2d; color: #fbf6ec;
   }
-  .band-page a { color: #8ab4f8; }
+  .band-page a { color: #ffb3bf; }
   .band-page section + section { margin-top: 26pt; }
   .band-page h2 { margin-top: 0; }
   .band-page section > :last-child { margin-bottom: 0; }
   /* the darker band of the site (Basis): edge to edge across its page, in
-     the darker shade of the midnight blue */
-  .band-page section.band-alt { margin: 0 -24mm; padding: 16mm 24mm; background: #0a0f26; }
+     the darker shade of the crimson */
+  .band-page section.band-alt { margin: 0 -24mm; padding: 16mm 24mm; background: #8a0b25; }
   /* first on its page, it runs up to the top edge: the top of the page, not
      a band across it, and what follows sits below it rather than centred */
   .band-page:has(> section.band-alt:first-child) { justify-content: flex-start; }
@@ -107,7 +107,7 @@ const CSS = `
   .block-quote p { font-size: 0.9em; line-height: 1.35; }
   .label-list > li::before { content: '\\2014\\00a0\\00a0'; }
   .world-a { color: #c8402f; } .world-bc { color: #b87c12; } .world-d { color: #3a8f55; }
-  sup.note-ref { font-family: 'IBM Plex Sans', sans-serif; font-size: 0.55em; line-height: 0; color: #1a3a9c; }
+  sup.note-ref { font-family: 'IBM Plex Sans', sans-serif; font-size: 0.55em; line-height: 0; color: #dc143c; }
   .endnotes { break-before: page; }
   .endnotes ol { margin: 0; padding-left: 1.6em; font-size: 10.5pt; line-height: 1.4; }
   .endnotes li { padding: 0; text-indent: 0; margin: 0 0 6pt; }
