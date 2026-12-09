@@ -1,5 +1,5 @@
-# world-system-dynamics
-https://maxramsahoye.github.io/world-system-dynamics/
+# world.systems
+https://maxramsahoye.github.io/world.systems/
 
 ## Updating the site
 

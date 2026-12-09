@@ -29,7 +29,7 @@ DESC = ('Eight diagrams from <a class="plain-link" href="../"><em>The Capitalist
         'the four possible world-systems, and the hypothesis. Each can be explored: '
         'point to any part to see what it connects to.')
 
-SITE = 'https://maxramsahoye.github.io/world-system-dynamics/'
+SITE = 'https://maxramsahoye.github.io/world.systems/'
 
 STYLE = '''  <style>
     /* the top: the title and intro, in the page's own colours */
