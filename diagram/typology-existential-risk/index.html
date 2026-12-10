@@ -31,7 +31,7 @@
       if (localStorage.getItem('blueLinks') !== 'off') document.documentElement.classList.add('colour');  // blue links (c): on by default
       if (localStorage.getItem('headings') !== 'sans') document.documentElement.classList.add('serif-headings');
       // the band colour (b): midnight blue by default, or sepia or black
-      var band = localStorage.getItem('bandColour') || 'crimson';
+      var band = localStorage.getItem('wsd.bandColour') || 'crimson';
       if (band === 'crimson' || band === 'midnight' || band === 'black') document.documentElement.classList.add('band-' + band);
     } catch (e) {}
   </script>
@@ -422,7 +422,7 @@
       past();
     })();
   </script>
-  <script src="../../assets/site.js?v=3880e921" data-base="../../"></script>
+  <script src="../../assets/site.js?v=ca6426a4" data-base="../../"></script>
   <script src="../../assets/tools.js?v=90fcfecf" data-search-scope=".dg-diagram" data-hide-until=".dg-top"></script>
 </body>
 </html>
